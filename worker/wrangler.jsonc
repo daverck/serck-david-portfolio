@@ -13,6 +13,14 @@
       }
     }
   ],
+  "d1_databases": [
+    {
+      "binding": "CHAT_LOGS_DB",
+      "database_name": "serck-david-chatbot-logs",
+      "database_id": "a6739cf6-919d-474e-90d3-4a30ad011048",
+      "migrations_dir": "migrations"
+    }
+  ],
   "vars": {
     "GEMINI_MODEL": "gemini-3-flash-preview"
   }

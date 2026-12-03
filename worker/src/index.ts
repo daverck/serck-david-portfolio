@@ -2,10 +2,35 @@ interface RateLimitBinding {
   limit: (options: { key: string }) => Promise<{ success: boolean }>;
 }
 
+interface D1PreparedStatement {
+  bind: (...values: unknown[]) => D1PreparedStatement;
+  run: () => Promise<unknown>;
+}
+
+interface D1Database {
+  prepare: (query: string) => D1PreparedStatement;
+}
+
+interface WorkerExecutionContext {
+  waitUntil: (promise: Promise<unknown>) => void;
+}
+
 interface Env {
   GEMINI_API_KEY: string;
   GEMINI_MODEL?: string;
   RATE_LIMITER: RateLimitBinding;
+  CHAT_LOGS_DB?: D1Database;
+}
+
+interface ChatLogEntry {
+  origin: string;
+  question: string;
+  reply: string | null;
+  model: string | null;
+  status: number;
+  historyLength: number;
+  latencyMs: number;
+  country: string | null;
 }
 
 interface ChatMessage {
@@ -176,8 +201,39 @@ function isCompleteAnswer(answer: string): boolean {
   return /[.!?…]$/u.test(ending);
 }
 
+// Persist chat interactions asynchronously so D1 writes never delay or break responses.
+function logChatInteraction(
+  env: Env,
+  ctx: WorkerExecutionContext,
+  entry: ChatLogEntry
+): void {
+  if (!env.CHAT_LOGS_DB) return;
+
+  const writePromise = env.CHAT_LOGS_DB
+    .prepare(
+      `INSERT INTO chat_logs (origin, question, reply, model, status, history_length, latency_ms, country)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .bind(
+      entry.origin,
+      entry.question,
+      entry.reply,
+      entry.model,
+      entry.status,
+      entry.historyLength,
+      entry.latencyMs,
+      entry.country
+    )
+    .run()
+    .catch((err) => {
+      console.error('Failed to persist chat log to D1:', err);
+    });
+
+  ctx.waitUntil(writePromise);
+}
+
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: WorkerExecutionContext): Promise<Response> {
     const origin = request.headers.get('Origin');
     if (!isAllowedOrigin(origin)) {
       return new Response(JSON.stringify({ error: 'Origin not allowed.' }), {
@@ -259,6 +315,22 @@ export default {
       return errorResponse('The assistant is not configured yet.', 503, origin);
     }
 
+    const startedAt = Date.now();
+    const cfCountry = (request as Request & { cf?: { country?: unknown } }).cf?.country;
+    const country = typeof cfCountry === 'string' ? cfCountry : null;
+    const logOutcome = (reply: string | null, model: string | null, status: number): void => {
+      logChatInteraction(env, ctx, {
+        origin,
+        question: validated.message,
+        reply,
+        model,
+        status,
+        historyLength: validated.history.length,
+        latencyMs: Date.now() - startedAt,
+        country,
+      });
+    };
+
     try {
       const configuredModel = env.GEMINI_MODEL || 'gemini-3-flash-preview';
       const modelsToTry = [
@@ -323,7 +395,9 @@ export default {
       };
 
       let lastError: unknown = null;
+      let lastModel: string | null = null;
       for (const currentModel of modelsToTry) {
+        lastModel = currentModel;
         try {
           let candidate = await generate(currentModel, 1000);
           if (candidate instanceof Response) {
@@ -331,17 +405,22 @@ export default {
               console.warn(`Model ${currentModel} returned ${candidate.status}, falling back...`);
               continue;
             }
+            logOutcome(null, currentModel, candidate.status);
             return candidate;
           }
           if (candidate && (candidate.finishReason === 'MAX_TOKENS' || !isCompleteAnswer(candidate.reply))) {
             const retried = await generate(currentModel, 1600, true);
-            if (retried instanceof Response) return retried;
+            if (retried instanceof Response) {
+              logOutcome(null, currentModel, retried.status);
+              return retried;
+            }
             if (retried && isCompleteAnswer(retried.reply)) {
               candidate = retried;
             }
           }
 
           if (candidate && candidate.reply) {
+            logOutcome(candidate.reply, currentModel, 200);
             return jsonResponse({ reply: candidate.reply }, 200, origin);
           }
         } catch (err) {
@@ -351,14 +430,18 @@ export default {
       }
 
       if (lastError instanceof Error && lastError.name === 'TimeoutError') {
+        logOutcome(null, lastModel, 504);
         return errorResponse('The assistant took too long to respond. Please try again.', 504, origin);
       }
+      logOutcome(null, lastModel, 502);
       return errorResponse('The assistant could not produce an answer.', 502, origin);
     } catch (error) {
       if (error instanceof Error && error.name === 'TimeoutError') {
+        logOutcome(null, null, 504);
         return errorResponse('The assistant took too long to respond. Please try again.', 504, origin);
       }
       console.error('Gemini request failed unexpectedly.');
+      logOutcome(null, null, 502);
       return errorResponse('The assistant is temporarily unavailable. Please try again.', 502, origin);
     }
   },
