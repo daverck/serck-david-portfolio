@@ -20,6 +20,7 @@ interface Env {
   GEMINI_MODEL?: string;
   RATE_LIMITER: RateLimitBinding;
   CHAT_LOGS_DB?: D1Database;
+  DISCORD_WEBHOOK_URL?: string;
 }
 
 interface ChatLogEntry {
@@ -232,6 +233,69 @@ function logChatInteraction(
   ctx.waitUntil(writePromise);
 }
 
+function truncateText(text: string, maxLength: number): string {
+  if (text.length <= maxLength) return text;
+  return `${text.slice(0, maxLength - 1)}…`;
+}
+
+// Send a formatted Discord webhook alert asynchronously without delaying or breaking responses.
+function notifyDiscord(
+  env: Env,
+  ctx: WorkerExecutionContext,
+  entry: ChatLogEntry
+): void {
+  if (!env.DISCORD_WEBHOOK_URL) return;
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(entry.origin)) return;
+
+  const isOk = entry.status >= 200 && entry.status < 300;
+  const payload = {
+    username: 'Portfolio Assistant',
+    embeds: [
+      {
+        title: isOk
+          ? '💬 New Portfolio Chat'
+          : `⚠️ Portfolio Chat Error (${entry.status})`,
+        color: isOk ? 0x10b981 : 0xef4444,
+        fields: [
+          {
+            name: 'Question',
+            value: truncateText(entry.question, 1000),
+            inline: false,
+          },
+          {
+            name: 'Reply',
+            value: entry.reply ? truncateText(entry.reply, 1000) : '_No reply generated_',
+            inline: false,
+          },
+          { name: 'Country', value: entry.country ?? 'Unknown', inline: true },
+          { name: 'Turn', value: `#${entry.historyLength + 1}`, inline: true },
+          { name: 'Latency', value: `${entry.latencyMs} ms`, inline: true },
+          { name: 'Model', value: entry.model ?? 'N/A', inline: true },
+          { name: 'Origin', value: entry.origin, inline: true },
+        ],
+        timestamp: new Date().toISOString(),
+      },
+    ],
+  };
+
+  const notifyPromise = fetch(env.DISCORD_WEBHOOK_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(5_000),
+  })
+    .then((res) => {
+      if (!res.ok) {
+        console.error('Discord webhook failed with status:', res.status);
+      }
+    })
+    .catch((err) => {
+      console.error('Failed to send Discord webhook notification:', err);
+    });
+
+  ctx.waitUntil(notifyPromise);
+}
+
 export default {
   async fetch(request: Request, env: Env, ctx: WorkerExecutionContext): Promise<Response> {
     const origin = request.headers.get('Origin');
@@ -319,7 +383,7 @@ export default {
     const cfCountry = (request as Request & { cf?: { country?: unknown } }).cf?.country;
     const country = typeof cfCountry === 'string' ? cfCountry : null;
     const logOutcome = (reply: string | null, model: string | null, status: number): void => {
-      logChatInteraction(env, ctx, {
+      const entry: ChatLogEntry = {
         origin,
         question: validated.message,
         reply,
@@ -328,7 +392,9 @@ export default {
         historyLength: validated.history.length,
         latencyMs: Date.now() - startedAt,
         country,
-      });
+      };
+      logChatInteraction(env, ctx, entry);
+      notifyDiscord(env, ctx, entry);
     };
 
     try {
