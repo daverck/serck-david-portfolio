@@ -244,7 +244,8 @@ function notifyDiscord(
   ctx: WorkerExecutionContext,
   entry: ChatLogEntry
 ): void {
-  if (!env.DISCORD_WEBHOOK_URL) return;
+  const webhookUrl = env.DISCORD_WEBHOOK_URL?.trim();
+  if (!webhookUrl) return;
   if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(entry.origin)) return;
 
   const isOk = entry.status >= 200 && entry.status < 300;
@@ -278,15 +279,19 @@ function notifyDiscord(
     ],
   };
 
-  const notifyPromise = fetch(env.DISCORD_WEBHOOK_URL, {
+  const notifyPromise = fetch(webhookUrl, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      'User-Agent': 'DiscordBot (https://daverck.github.io/serck-david-portfolio, 1.0)',
+    },
     body: JSON.stringify(payload),
     signal: AbortSignal.timeout(5_000),
   })
-    .then((res) => {
+    .then(async (res) => {
       if (!res.ok) {
-        console.error('Discord webhook failed with status:', res.status);
+        const bodyText = await res.text().catch(() => '');
+        console.error('Discord webhook failed:', res.status, bodyText);
       }
     })
     .catch((err) => {
