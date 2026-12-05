@@ -1,14 +1,22 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
 import { Header } from './Header';
 import { BackToTop } from '../common/BackToTop';
-import { ChatBot } from '../common/ChatBot';
 import { AmbientBackground } from './AmbientBackground';
 import { useLanguage } from '../../context/LanguageContext';
+
+const ChatBot = lazy(() =>
+  import('../common/ChatBot').then((m) => ({ default: m.ChatBot }))
+);
 
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { pathname, hash } = useLocation();
   const { t } = useLanguage();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   useEffect(() => {
     if (hash) {
@@ -43,7 +51,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         {children}
       </main>
       <BackToTop />
-      <ChatBot />
+      {isClient && (
+        <Suspense fallback={null}>
+          <ChatBot />
+        </Suspense>
+      )}
     </div>
   );
 };
