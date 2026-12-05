@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Bot, MessageCircle, Send, X } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { parseChatMarkdown, type InlineToken } from '../../utils/chatMarkdown';
 
 type ChatRole = 'user' | 'model';
 
@@ -294,13 +295,17 @@ export const ChatBot: React.FC = () => {
               {messages.map((message) => (
                 <div
                   key={message.id}
-                  className={`max-w-[90%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                  className={`max-w-[90%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                     message.role === 'user'
-                      ? 'ml-auto rounded-tr-sm bg-brand-700 text-white'
+                      ? 'ml-auto whitespace-pre-wrap rounded-tr-sm bg-brand-700 text-white'
                       : 'rounded-tl-sm border border-slate-200 bg-white text-slate-700 shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
                   }`}
                 >
-                  {message.content}
+                  {message.role === 'model' ? (
+                    <ChatMessageMarkdown content={message.content} />
+                  ) : (
+                    message.content
+                  )}
                 </div>
               ))}
 
@@ -383,3 +388,70 @@ export const ChatBot: React.FC = () => {
 };
 
 const maxHistoryMessages = 8;
+
+const renderInlineTokens = (tokens: InlineToken[]): React.ReactNode =>
+  tokens.map((token, idx) => {
+    switch (token.type) {
+      case 'bold':
+        return (
+          <strong key={idx} className="font-semibold text-slate-900 dark:text-white">
+            {token.text}
+          </strong>
+        );
+      case 'italic':
+        return <em key={idx}>{token.text}</em>;
+      case 'code':
+        return (
+          <code
+            key={idx}
+            className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-800 dark:bg-slate-700 dark:text-slate-100"
+          >
+            {token.text}
+          </code>
+        );
+      case 'link':
+        return (
+          <a
+            key={idx}
+            href={token.href}
+            {...(token.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+            className="break-words font-medium text-brand-700 underline decoration-brand-600/40 underline-offset-2 transition hover:text-brand-800 hover:decoration-brand-700 dark:text-brand-300 dark:decoration-brand-400/40 dark:hover:text-brand-200"
+          >
+            {token.label}
+          </a>
+        );
+      default:
+        return <React.Fragment key={idx}>{token.text}</React.Fragment>;
+    }
+  });
+
+const ChatMessageMarkdown: React.FC<{ content: string }> = ({ content }) => {
+  const blocks = parseChatMarkdown(content);
+
+  return (
+    <div className="space-y-2 break-words">
+      {blocks.map((block, blockIdx) => {
+        if (block.type === 'list') {
+          return (
+            <ul key={blockIdx} className="list-disc space-y-1 pl-5">
+              {block.items.map((itemTokens, itemIdx) => (
+                <li key={itemIdx}>{renderInlineTokens(itemTokens)}</li>
+              ))}
+            </ul>
+          );
+        }
+
+        return (
+          <p key={blockIdx}>
+            {block.lines.map((lineTokens, lineIdx) => (
+              <React.Fragment key={lineIdx}>
+                {lineIdx > 0 && <br />}
+                {renderInlineTokens(lineTokens)}
+              </React.Fragment>
+            ))}
+          </p>
+        );
+      })}
+    </div>
+  );
+};
