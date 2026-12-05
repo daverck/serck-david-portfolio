@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router';
 import { ThemeToggle } from '../common/ThemeToggle';
 import { LanguageToggle } from '../common/LanguageToggle';
 import { useLanguage } from '../../context/LanguageContext';
+import { useActiveSection } from '../../hooks/useActiveSection';
 import { Menu, X, Briefcase, ChevronDown } from 'lucide-react';
 
 export const Header: React.FC = () => {
@@ -53,9 +54,34 @@ export const Header: React.FC = () => {
   }, [location.pathname]);
 
   const isHome = location.pathname === `/${lang}` || location.pathname === `/${lang}/`;
+  const activeSection = useActiveSection(isHome);
+  const isExperienceActive =
+    location.pathname.startsWith(`/${lang}/experience`) ||
+    (isHome && activeSection === 'experience-overview');
 
   const getSectionHref = (hash: string) => {
     return isHome ? hash : `${import.meta.env.BASE_URL}${lang}/${hash}`;
+  };
+
+  const getDesktopLinkClass = (active: boolean) =>
+    `px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+      active
+        ? 'text-brand-600 dark:text-brand-400 bg-teal-50 dark:bg-teal-950/40'
+        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
+    }`;
+
+  const getMobileLinkClass = (active: boolean) =>
+    `block px-3 py-2 rounded-lg text-sm transition-colors ${
+      active
+        ? 'bg-teal-50 dark:bg-teal-950/50 text-brand-600 dark:text-brand-400 font-semibold'
+        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+    }`;
+
+  const handleHomeClick = () => {
+    setMobileMenuOpen(false);
+    if (isHome) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   return (
@@ -89,27 +115,22 @@ export const Header: React.FC = () => {
         <nav className="hidden md:flex items-center gap-1 lg:gap-2">
           <Link
             to={`/${lang}/`}
-            className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-              isHome
-                ? 'text-brand-600 dark:text-brand-400 bg-teal-50 dark:bg-teal-950/40'
-                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
-            }`}
+            onClick={handleHomeClick}
+            aria-current={isHome && activeSection === 'home' ? 'location' : undefined}
+            className={getDesktopLinkClass(isHome && activeSection === 'home')}
           >
             {t('nav.home')}
           </Link>
 
-          {/* Expériences Dropdown */}
+          {/* Experience Dropdown */}
           <div ref={dropdownRef} className="relative">
             <button
               type="button"
               onClick={() => setExperienceDropdownOpen(prev => !prev)}
               aria-haspopup="true"
               aria-expanded={experienceDropdownOpen}
-              className={`flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                location.pathname.startsWith(`/${lang}/experience`)
-                  ? 'text-brand-600 dark:text-brand-400 bg-teal-50 dark:bg-teal-950/40'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
-              }`}
+              aria-current={isExperienceActive ? 'location' : undefined}
+              className={`flex items-center gap-1 ${getDesktopLinkClass(isExperienceActive)}`}
             >
               <Briefcase className="w-4 h-4 mr-0.5" />
               <span>{t('nav.experience')}</span>
@@ -145,26 +166,30 @@ export const Header: React.FC = () => {
           {/* Quick links to Home sections */}
           <a
             href={getSectionHref('#skills')}
-            className="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors"
+            aria-current={isHome && activeSection === 'skills' ? 'location' : undefined}
+            className={getDesktopLinkClass(isHome && activeSection === 'skills')}
           >
             {t('nav.skills')}
           </a>
           <a
             href={getSectionHref('#education')}
-            className="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors"
+            aria-current={isHome && activeSection === 'education' ? 'location' : undefined}
+            className={getDesktopLinkClass(isHome && activeSection === 'education')}
           >
             {t('nav.education')}
           </a>
           <a
             href={getSectionHref('#healthkicks-showcase')}
-            className="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors flex items-center gap-1.5"
+            aria-current={isHome && activeSection === 'healthkicks-showcase' ? 'location' : undefined}
+            className={`${getDesktopLinkClass(isHome && activeSection === 'healthkicks-showcase')} flex items-center gap-1.5`}
           >
             <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse" />
             <span>HealthKicks IoT</span>
           </a>
           <a
             href={getSectionHref('#contact')}
-            className="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors"
+            aria-current={isHome && activeSection === 'contact' ? 'location' : undefined}
+            className={getDesktopLinkClass(isHome && activeSection === 'contact')}
           >
             {t('nav.contact')}
           </a>
@@ -198,7 +223,13 @@ export const Header: React.FC = () => {
         <div className="md:hidden border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl px-4 pt-3 pb-6 space-y-3 animate-fade-in shadow-xl">
           <Link
             to={`/${lang}/`}
-            className="block px-3 py-2 rounded-lg text-base font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+            onClick={handleHomeClick}
+            aria-current={isHome && activeSection === 'home' ? 'location' : undefined}
+            className={`block px-3 py-2 rounded-lg text-base font-medium transition-colors ${
+              isHome && activeSection === 'home'
+                ? 'bg-teal-50 dark:bg-teal-950/50 text-brand-600 dark:text-brand-400 font-semibold'
+                : 'text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }`}
           >
             {t('nav.home')}
           </Link>
@@ -228,21 +259,28 @@ export const Header: React.FC = () => {
             <a
               href={getSectionHref('#skills')}
               onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2 rounded-lg text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              aria-current={isHome && activeSection === 'skills' ? 'location' : undefined}
+              className={getMobileLinkClass(isHome && activeSection === 'skills')}
             >
               {t('nav.skills')}
             </a>
             <a
               href={getSectionHref('#education')}
               onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2 rounded-lg text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              aria-current={isHome && activeSection === 'education' ? 'location' : undefined}
+              className={getMobileLinkClass(isHome && activeSection === 'education')}
             >
               {t('nav.education')}
             </a>
             <a
               href={getSectionHref('#healthkicks-showcase')}
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold text-teal-600 dark:text-teal-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+              aria-current={isHome && activeSection === 'healthkicks-showcase' ? 'location' : undefined}
+              className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
+                isHome && activeSection === 'healthkicks-showcase'
+                  ? 'bg-teal-50 dark:bg-teal-950/50 text-brand-600 dark:text-brand-400'
+                  : 'text-teal-600 dark:text-teal-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+              }`}
             >
               <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse" />
               <span>HealthKicks IoT</span>
@@ -250,7 +288,8 @@ export const Header: React.FC = () => {
             <a
               href={getSectionHref('#contact')}
               onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2 rounded-lg text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              aria-current={isHome && activeSection === 'contact' ? 'location' : undefined}
+              className={getMobileLinkClass(isHome && activeSection === 'contact')}
             >
               {t('nav.contact')}
             </a>
