@@ -14,7 +14,7 @@ export const Hero: React.FC = () => {
   const linkedin = resume.sections.profiles.items.find(p => p.network.toLowerCase().includes('linkedin'));
   const github = resume.sections.profiles.items.find(p => p.network.toLowerCase().includes('github'));
 
-  const avatarUrl = `${import.meta.env.BASE_URL}avatar_long_hair.png`;
+  const avatarUrl = `${import.meta.env.BASE_URL}avatar_long_hair.webp`;
 
   return (
     <section className="relative min-h-[calc(100svh-5rem)] flex flex-col justify-between py-6 sm:py-8 md:py-10 overflow-hidden">
