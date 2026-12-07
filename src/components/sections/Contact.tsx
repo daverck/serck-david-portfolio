@@ -3,15 +3,30 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
 import { ExternalLink } from '../common/ExternalLink';
 import { GithubIcon, LinkedinIcon } from '../common/Icons';
-import { Mail, Phone, MapPin, Send } from 'lucide-react';
+import { Mail, Phone, MapPin, Send, UserPlus } from 'lucide-react';
 import { SlantedSectionBackground } from '../common/SlantedSectionBackground';
 import { ScrollReveal } from '../common/ScrollReveal';
+import { SEO_SITE_URL } from '../../seo';
+import { downloadVCard } from '../../utils/vcard';
 
 export const Contact: React.FC = () => {
-  const { resume, t } = useLanguage();
+  const { resume, t, lang } = useLanguage();
   const { copyEmail, copyPhone } = useToast();
   const linkedin = resume.sections.profiles.items.find(p => p.network.toLowerCase().includes('linkedin'));
   const github = resume.sections.profiles.items.find(p => p.network.toLowerCase().includes('github'));
+
+  const handleSaveVCard = () => {
+    downloadVCard({
+      fullName: resume.basics.name,
+      title: resume.basics.headline,
+      email: resume.basics.email,
+      phone: resume.basics.phone,
+      location: resume.basics.location,
+      portfolioUrl: `${SEO_SITE_URL}/${lang}/`,
+      linkedinUrl: linkedin?.website.url,
+      githubUrl: github?.website.url,
+    });
+  };
 
   return (
     <section id="contact" className="relative py-20 md:py-28 overflow-hidden">
@@ -99,6 +114,15 @@ export const Contact: React.FC = () => {
             <Send className="w-4 h-4" aria-hidden="true" />
             <span>{t('contact.sendDirect')}</span>
           </a>
+
+          <button
+            type="button"
+            onClick={handleSaveVCard}
+            className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-semibold text-sm border border-slate-200 dark:border-slate-800 hover:border-brand-500/50 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 cursor-pointer"
+          >
+            <UserPlus className="w-4 h-4 text-brand-600 dark:text-brand-400" aria-hidden="true" />
+            <span>{t('contact.saveVcard')}</span>
+          </button>
 
           {linkedin && (
             <ExternalLink

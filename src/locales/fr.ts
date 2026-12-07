@@ -55,6 +55,7 @@ export const fr = {
   'contact.locationLabel': 'Localisation',
   'contact.mobility': 'Permis B • Véhiculé',
   'contact.sendDirect': 'Envoyer un e-mail',
+  'contact.saveVcard': 'Ajouter aux contacts (.vcf)',
   'contact.linkedin': 'Profil LinkedIn',
   'contact.github': 'Profil GitHub',
   'contact.mailSubject': 'Contact depuis votre portfolio',

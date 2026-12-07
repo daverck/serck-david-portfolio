@@ -57,6 +57,7 @@ export const en: Record<TranslationKey, string> = {
   'contact.locationLabel': 'Location',
   'contact.mobility': "Driver's License B • Own car",
   'contact.sendDirect': 'Send an email',
+  'contact.saveVcard': 'Save Contact (.vcf)',
   'contact.linkedin': 'LinkedIn Profile',
   'contact.github': 'GitHub Profile',
   'contact.mailSubject': 'Contact from your portfolio',
