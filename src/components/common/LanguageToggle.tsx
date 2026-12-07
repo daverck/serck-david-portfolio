@@ -20,7 +20,7 @@ export const LanguageToggle: React.FC<{ className?: string }> = ({ className = '
         onClick={() => setLang('fr')}
         className={`min-h-[36px] min-w-[36px] px-2.5 py-1.5 rounded-lg flex items-center justify-center transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
           lang === 'fr'
-            ? 'bg-teal-600 text-white shadow-xs'
+            ? 'bg-teal-700 text-white shadow-xs'
             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
         }`}
         aria-pressed={lang === 'fr'}
@@ -33,7 +33,7 @@ export const LanguageToggle: React.FC<{ className?: string }> = ({ className = '
         onClick={() => setLang('en')}
         className={`min-h-[36px] min-w-[36px] px-2.5 py-1.5 rounded-lg flex items-center justify-center transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
           lang === 'en'
-            ? 'bg-teal-600 text-white shadow-xs'
+            ? 'bg-teal-700 text-white shadow-xs'
             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
         }`}
         aria-pressed={lang === 'en'}
