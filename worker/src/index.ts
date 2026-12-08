@@ -68,12 +68,12 @@ PROFESSIONAL EXPERIENCE
 - Micro Belgium Application (MBA, fiduciary and management software), Junior Developer, 2017–2020, Wavre, Belgium. Projects: import Belgian e-fff invoices into accounting software; create PDFs from Belgian CODA coded bank statements; synchronize .dbf data into SQL Server; synchronize school databases with Google Classroom; and improve C#/.NET software, including phone-call logging to Google Sheets.
 
 TECHNICAL SKILLS
-- Backend: Java 21, Spring Boot, JPA, Maven/Gradle, Python (FastAPI and Tornado), C#/.NET Core.
-- Frontend/mobile: Angular 19–21, React, TypeScript, MobX, Flutter/Dart, Material Design, Ant Design.
+- Backend: Java 21, Spring Boot, JPA, Maven/Gradle, Python (FastAPI and Tornado), C#/.NET Core, async processing.
+- Frontend/mobile: Angular 19–21, React, TypeScript, MobX, Flutter/Dart, Material Design, Ant Design, responsive UI, accessibility (WCAG / a11y).
 - Cloud/operations/security: Ansible, GitLab CI/CD, Keycloak IAM, Kong API Gateway, Docker Compose.
 - Databases: T-SQL/SQL Server, Redis, CockroachDB, MariaDB, PostgreSQL, MySQL, H2.
 - AI/ML: YOLO computer vision and OpenAI API.
-- HealthKicks additionally uses C++20, FreeRTOS, PlatformIO, NimBLE, MPU-6050, AWS IoT Core, MQTT, AWS STS/SigV4, SQLite, DynamoDB, Aurora PostgreSQL, Angular Signals, Tailwind CSS, Three.js, Chart.js, OpenAPI 3.1, and BLE GATT.
+- HealthKicks additionally uses C++20, FreeRTOS, PlatformIO, NimBLE, MPU-6050, AWS IoT Core, Terraform/OpenTofu, MQTT, AWS STS/SigV4, SQLite, DynamoDB, Aurora PostgreSQL, Angular Signals, Tailwind CSS, Three.js, Chart.js, OpenAPI 3.1, and BLE GATT.
 
 EDUCATION AND TRAINING
 - IFOSUP, Wavre: Bachelor in Business Informatics, 2014–2018, magna cum laude.

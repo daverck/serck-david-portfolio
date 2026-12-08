@@ -315,7 +315,8 @@
             "JPA",
             "Maven/Gradle",
             "Python (FastAPI / Tornado)",
-            "C# (.NET Core)"
+            "C# (.NET Core)",
+            "Async Processing"
           ]
         },
         {
@@ -333,7 +334,9 @@
             "MobX",
             "Flutter/Dart",
             "Material Design",
-            "Ant Design"
+            "Ant Design",
+            "Responsive UI",
+            "Accessibility (WCAG / a11y)"
           ]
         },
         {

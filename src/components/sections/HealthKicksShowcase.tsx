@@ -168,7 +168,7 @@ export const HealthKicksShowcase: React.FC = () => {
     },
     {
       category: t('hk.stack.cat.cloud'),
-      skills: ['Python 3.12', 'FastAPI', 'PostgreSQL 16 (Aurora)', 'Amazon DynamoDB', 'AWS IoT Core', 'SQLAlchemy / Alembic', 'Docker / Compose', 'uv'],
+      skills: ['Python 3.12', 'FastAPI', 'PostgreSQL 16 (Aurora)', 'Amazon DynamoDB', 'AWS IoT Core', 'Terraform / OpenTofu', 'SQLAlchemy / Alembic', 'Docker / Compose', 'uv'],
     },
     {
       category: t('hk.stack.cat.ai'),
