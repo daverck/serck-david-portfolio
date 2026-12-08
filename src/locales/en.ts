@@ -18,10 +18,6 @@ export const en: Record<TranslationKey, string> = {
   'hero.contactMe': 'Get in touch',
   'hero.downloadCv': 'Download CV',
   'hero.expYears': '6 Years exp.',
-  'hero.expValue': '6+ yrs',
-  'hero.expLabel': 'Enterprise Full-Stack',
-  'hero.flagshipLabel': 'Flagship Project',
-  'hero.flagshipTitle': 'HealthKicks AI & IoT',
   'hero.spec': 'Angular • Python • Java',
   'hero.avatarAlt': 'David Serck - Pixel Art',
 
