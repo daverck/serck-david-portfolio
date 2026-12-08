@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { ScrollReveal } from '../common/ScrollReveal';
-import { MapPin, ArrowDown, Sparkles, FileDown, Briefcase, Cpu } from 'lucide-react';
+import { MapPin, ArrowDown, Sparkles, FileDown, Briefcase, Cpu, Mail } from 'lucide-react';
 
 export const Hero: React.FC = () => {
   const [imgError, setImgError] = useState(false);
@@ -63,6 +63,7 @@ export const Hero: React.FC = () => {
                 href="#contact"
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/90 dark:bg-slate-900/85 backdrop-blur-sm text-slate-800 dark:text-slate-200 font-semibold text-sm border border-slate-200 dark:border-slate-800 hover:bg-white dark:hover:bg-slate-800 hover:border-brand-500/50 hover:text-brand-700 dark:hover:text-brand-400 hover:-translate-y-0.5 hover:shadow-md transition-all shadow-xs active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
               >
+                <Mail className="w-4 h-4 text-brand-700 dark:text-brand-400" aria-hidden="true" />
                 <span>{t('hero.contactMe')}</span>
               </a>
 
