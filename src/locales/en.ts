@@ -18,7 +18,9 @@ export const en: Record<TranslationKey, string> = {
   'hero.contactMe': 'Get in touch',
   'hero.downloadCv': 'Download CV',
   'hero.expYears': '6 Years exp.',
-  'hero.spec': 'Angular • Python • Java',
+  'hero.expBadge': '6+ years • Enterprise Web Apps',
+  'hero.aiIotBadge': 'AI & IoT',
+  'hero.spec': 'Angular • Python • Java / Spring',
   'hero.avatarAlt': 'David Serck - Pixel Art',
 
   // Skills

@@ -16,7 +16,9 @@ export const fr = {
   'hero.contactMe': 'Me contacter',
   'hero.downloadCv': 'Télécharger mon CV',
   'hero.expYears': "6 ans d'exp.",
-  'hero.spec': 'Angular • Python • Java',
+  'hero.expBadge': "6+ ans • Applications web d'entreprise",
+  'hero.aiIotBadge': 'IA & IoT',
+  'hero.spec': 'Angular • Python • Java / Spring',
   'hero.avatarAlt': 'David Serck - Pixel Art',
 
   // Skills
