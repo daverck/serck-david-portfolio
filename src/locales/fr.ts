@@ -16,6 +16,10 @@ export const fr = {
   'hero.contactMe': 'Me contacter',
   'hero.downloadCv': 'Télécharger mon CV',
   'hero.expYears': "6 ans d'exp.",
+  'hero.expValue': '6+ ans',
+  'hero.expLabel': 'Full-Stack en entreprise',
+  'hero.flagshipLabel': 'Projet phare',
+  'hero.flagshipTitle': 'HealthKicks IA & IoT',
   'hero.spec': 'Angular • Python • Java',
   'hero.avatarAlt': 'David Serck - Pixel Art',
 
