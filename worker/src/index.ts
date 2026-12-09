@@ -69,7 +69,7 @@ PROFESSIONAL EXPERIENCE
 
 TECHNICAL SKILLS
 - Backend: Java 21, Spring Boot, JPA, Maven/Gradle, Python (FastAPI and Tornado), C#/.NET Core, async processing.
-- Frontend/mobile: Angular 19–21, React, TypeScript, MobX, Flutter/Dart, Material Design, Ant Design, responsive UI, accessibility (WCAG / a11y).
+- Frontend/mobile: Angular 19–21, React, TypeScript, MobX, Flutter/Dart, Material Design, Ant Design, responsive UI, accessibility.
 - Cloud/operations/security: Ansible, GitLab CI/CD, Keycloak IAM, Kong API Gateway, Docker Compose.
 - Databases: T-SQL/SQL Server, Redis, CockroachDB, MariaDB, PostgreSQL, MySQL, H2.
 - AI/ML: YOLO computer vision and OpenAI API.
