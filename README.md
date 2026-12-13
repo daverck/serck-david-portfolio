@@ -124,28 +124,28 @@ serck-david-portfolio/
 
 ### Prérequis
 - **Node.js** `>= 22.12.0` (testé et validé avec **Node v24.21.0 LTS**)
-- **npm** `>= 10.0.0` (validé avec **npm 11.19.0**)
+- **pnpm** `>= 9.0.0` (validé avec **pnpm 9.0.5**)
 
 ### Installation des dépendances
 ```bash
-npm install
+pnpm install
 ```
 
 ### Lancer le serveur de développement
 ```bash
-npm run dev
+pnpm dev
 ```
 Accédez au site sur `http://localhost:3000`.
 
 ### Compiler pour la production
 ```bash
-npm run build
+pnpm build
 ```
 Les fichiers statiques optimisés sont générés dans le dossier `dist/`.
 
 ### Prévisualiser le build localement
 ```bash
-npm run preview
+pnpm preview
 ```
 
 ---
@@ -155,7 +155,7 @@ npm run preview
 1. Connectez votre dépôt GitHub à **Cloudflare Pages**.
 2. Renseignez les paramètres de build suivants :
    - **Framework preset** : `None` ou `Vite`
-   - **Build command** : `npm run build`
+   - **Build command** : `pnpm build`
    - **Build output directory** : `dist`
    - **Variable d'environnement** (optionnel) : `NODE_VERSION = 22` ou `24`
 3. Déployez ! Les pages `/fr/`, `/en/` et leurs pages employeurs sont prérendues dans `dist/`. Le routage SPA de `wrangler.json` prend en charge les anciennes URLs qui doivent rediriger côté client.
@@ -194,7 +194,7 @@ npx wrangler@latest dev --config worker/wrangler.jsonc --port 8787
 ```
 
 ```bash
-npm run dev
+pnpm dev
 ```
 
 Le frontend est accessible sur `http://localhost:3000`. Le Worker autorise les origines localhost pour le développement ainsi que `https://daverck.github.io` et `https://portfolio.serckdavid.workers.dev` en production.
