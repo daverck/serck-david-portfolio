@@ -30,6 +30,7 @@ describe('getSeasonalEffect', () => {
 
   it('returns valentine, aprilfools, easter, rain, music, perseids, and halloween on their dates', () => {
     expect(getSeasonalEffect(new Date(2026, 1, 14))).toBe('valentine');
+    expect(getSeasonalEffect(new Date(2026, 2, 14))).toBe('piday');
     expect(getSeasonalEffect(new Date(2026, 3, 1))).toBe('aprilfools');
     // Easter 2026 is April 5 (Sat Apr 4 - Mon Apr 6)
     expect(getSeasonalEffect(new Date(2026, 3, 4))).toBe('easter');
@@ -37,6 +38,7 @@ describe('getSeasonalEffect', () => {
     expect(getSeasonalEffect(new Date(2026, 3, 6))).toBe('easter');
     // Spring showers outside Easter weekend
     expect(getSeasonalEffect(new Date(2026, 3, 8))).toBe('rain');
+    expect(getSeasonalEffect(new Date(2026, 4, 4))).toBe('starfield');
     expect(getSeasonalEffect(new Date(2026, 5, 21))).toBe('music');
     expect(getSeasonalEffect(new Date(2026, 7, 12))).toBe('perseids');
     expect(getSeasonalEffect(new Date(2026, 9, 31))).toBe('halloween');
@@ -57,6 +59,8 @@ describe('parseSeasonalOverride', () => {
     expect(parseSeasonalOverride('?season=AURORA')).toBe('aurora');
     expect(parseSeasonalOverride('?season=perseids')).toBe('perseids');
     expect(parseSeasonalOverride('?season=aprilfools')).toBe('aprilfools');
+    expect(parseSeasonalOverride('?season=piday')).toBe('piday');
+    expect(parseSeasonalOverride('?season=starfield')).toBe('starfield');
     expect(parseSeasonalOverride('?season=none')).toBe('none');
   });
 

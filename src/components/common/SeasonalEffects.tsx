@@ -92,6 +92,14 @@ interface RainDrop {
   alpha: number;
 }
 
+interface Star3D {
+  x: number;
+  y: number;
+  z: number;
+  prevZ: number;
+  colorIndex: number;
+}
+
 const PALETTES = {
   light: {
     snow: ['#64748b', '#0ea5e9', '#94a3b8'],
@@ -99,9 +107,11 @@ const PALETTES = {
     aurora: ['#0d9488', '#0284c7', '#7c3aed', '#10b981'],
     christmas: ['#64748b', '#d97706', '#0ea5e9', '#dc2626', '#059669'],
     valentine: ['#e11d48', '#f43f5e', '#fb7185'],
+    piday: ['#0d9488', '#0284c7', '#4f46e5', '#64748b'],
     aprilfools: ['#0d9488', '#0284c7', '#06b6d4', '#f59e0b'],
     easter: ['#a78bfa', '#34d399', '#fbbf24', '#f472b6', '#38bdf8'],
     rain: ['#0284c7', '#64748b', '#0ea5e9'],
+    starfield: ['#334155', '#0284c7', '#0d9488', '#4f46e5'],
     petals: ['#f472b6', '#fb7185', '#fbcfe8', '#fda4af'],
     music: ['#4f46e5', '#0d9488', '#7c3aed', '#e11d48'],
     perseids: ['#0284c7', '#4f46e5', '#d97706'],
@@ -116,9 +126,11 @@ const PALETTES = {
     aurora: ['#2dd4bf', '#38bdf8', '#a78bfa', '#34d399'],
     christmas: ['#ffffff', '#fbbf24', '#e0f2fe', '#fb7185', '#34d399'],
     valentine: ['#fb7185', '#f43f5e', '#fda4af'],
+    piday: ['#2dd4bf', '#38bdf8', '#818cf8', '#cbd5e1'],
     aprilfools: ['#2dd4bf', '#38bdf8', '#67e8f9', '#fbbf24'],
     easter: ['#c4b5fd', '#6ee7b7', '#fde047', '#f9a8d4', '#7dd3fc'],
     rain: ['#7dd3fc', '#94a3b8', '#bae6fd'],
+    starfield: ['#ffffff', '#bae6fd', '#99f6e4', '#c7d2fe'],
     petals: ['#f9a8d4', '#fda4af', '#fbcfe8', '#f472b6'],
     music: ['#818cf8', '#2dd4bf', '#c084fc', '#fb7185'],
     perseids: ['#ffffff', '#bae6fd', '#fde68a'],
@@ -215,6 +227,26 @@ function drawFish(ctx: CanvasRenderingContext2D, size: number, tailWag: number) 
   ctx.fill();
 }
 
+function drawRegularPolygon(ctx: CanvasRenderingContext2D, radius: number, sides: number) {
+  ctx.beginPath();
+  for (let i = 0; i < sides; i++) {
+    const angle = (Math.PI * 2 * i) / sides - Math.PI / 2;
+    const x = Math.cos(angle) * radius;
+    const y = Math.sin(angle) * radius;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.stroke();
+}
+
+function drawPiGlyph(ctx: CanvasRenderingContext2D, size: number) {
+  ctx.font = `600 ${Math.round(size * 2.2)}px "Inter Variable", Inter, Georgia, serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('π', 0, 0);
+}
+
 function drawBat(ctx: CanvasRenderingContext2D, size: number, wingAngle: number) {
   const wingY = Math.sin(wingAngle) * size * 0.55;
   ctx.beginPath();
@@ -240,9 +272,11 @@ function createDriftParticles(
     aurora: isCompact ? 16 : 30, // Subtle twinkling arctic stars
     christmas: isCompact ? 30 : 52,
     valentine: isCompact ? 14 : 24,
+    piday: isCompact ? 16 : 28,
     aprilfools: isCompact ? 10 : 18, // Subtle rising bubbles
     easter: isCompact ? 18 : 30,
     rain: 0,
+    starfield: 0,
     petals: isCompact ? 18 : 32,
     music: isCompact ? 12 : 22,
     perseids: isCompact ? 22 : 42, // Twinkling night stars
@@ -279,7 +313,9 @@ function createDriftParticles(
                   ? 6.5 + Math.random() * 4.5
                   : effect === 'easter'
                     ? 4.2 + Math.random() * 3.8
-                    : effect === 'leaves'
+                    : effect === 'piday'
+                      ? 7.5 + Math.random() * 5.5
+                      : effect === 'leaves'
                       ? 5 + Math.random() * 5
                       : effect === 'petals'
                         ? 4.5 + Math.random() * 4.5
@@ -366,6 +402,20 @@ function createRainDrops(width: number, height: number): RainDrop[] {
   }));
 }
 
+function createStarfield(width: number): Star3D[] {
+  const count = width < 768 ? 55 : 110;
+  return Array.from({ length: count }, (_, idx) => {
+    const z = 0.08 + Math.random() * 0.92;
+    return {
+      x: (Math.random() - 0.5) * 2,
+      y: (Math.random() - 0.5) * 2,
+      z,
+      prevZ: z,
+      colorIndex: idx,
+    };
+  });
+}
+
 export const SeasonalEffects: React.FC = () => {
   const { effect, enabled } = useSeasonal();
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -402,6 +452,7 @@ export const SeasonalEffects: React.FC = () => {
     let bats = effect === 'halloween' ? createBats(width, height) : [];
     let fish = effect === 'aprilfools' ? createFish(width, height) : [];
     let rainDrops = effect === 'rain' ? createRainDrops(width, height) : [];
+    let starfield = effect === 'starfield' ? createStarfield(width) : [];
     const meteors: MeteorEntity[] = [];
     const rockets: FireworkRocket[] = [];
     const sparks: FireworkSpark[] = [];
@@ -673,6 +724,58 @@ export const SeasonalEffects: React.FC = () => {
           ctx.stroke();
           ctx.restore();
         }
+      } else if (effect === 'starfield') {
+        const colors = palette.starfield;
+        const cx = width * 0.5;
+        const cy = height * 0.5;
+        const focal = Math.min(width, height) * 0.65;
+
+        for (let i = 0; i < starfield.length; i++) {
+          const s = starfield[i];
+          s.prevZ = s.z;
+          s.z -= dt * 0.22;
+
+          if (s.z <= 0.04) {
+            s.x = (Math.random() - 0.5) * 2;
+            s.y = (Math.random() - 0.5) * 2;
+            s.z = 1;
+            s.prevZ = 1;
+            continue;
+          }
+
+          const sx = cx + (s.x / s.z) * focal;
+          const sy = cy + (s.y / s.z) * focal;
+          const px = cx + (s.x / s.prevZ) * focal;
+          const py = cy + (s.y / s.prevZ) * focal;
+
+          if (sx < -20 || sx > width + 20 || sy < -20 || sy > height + 20) {
+            s.x = (Math.random() - 0.5) * 2;
+            s.y = (Math.random() - 0.5) * 2;
+            s.z = 1;
+            s.prevZ = 1;
+            continue;
+          }
+
+          const depth = 1 - s.z;
+          const radius = 0.6 + depth * 1.9;
+          const color = colors[s.colorIndex % colors.length];
+
+          ctx.save();
+          ctx.globalAlpha = (isDark ? 0.2 : 0.15) + depth * (isDark ? 0.65 : 0.45);
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+          ctx.lineWidth = radius;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(sx, sy);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(sx, sy, radius * 0.65, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
       } else {
         if (effect === 'aurora') {
           renderAurora(palette.aurora);
@@ -763,6 +866,17 @@ export const SeasonalEffects: React.FC = () => {
             }
           } else if (effect === 'music') {
             drawMusicNote(ctx, p.size, p.variant === 0);
+          } else if (effect === 'piday') {
+            ctx.lineWidth = 1.2;
+            if (p.variant === 0) {
+              drawPiGlyph(ctx, p.size);
+            } else if (p.variant === 1) {
+              ctx.beginPath();
+              ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+              ctx.stroke();
+            } else {
+              drawRegularPolygon(ctx, p.size * 1.05, p.colorIndex % 2 === 0 ? 3 : 6);
+            }
           } else if (effect === 'aprilfools') {
             // Subtle rising air bubbles
             ctx.lineWidth = 1.1;
@@ -901,6 +1015,7 @@ export const SeasonalEffects: React.FC = () => {
       if (effect === 'halloween') bats = createBats(width, height);
       if (effect === 'aprilfools') fish = createFish(width, height);
       if (effect === 'rain') rainDrops = createRainDrops(width, height);
+      if (effect === 'starfield') starfield = createStarfield(width);
     };
 
     const themeObserver = new MutationObserver(() => {

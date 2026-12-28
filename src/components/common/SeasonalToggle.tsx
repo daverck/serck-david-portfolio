@@ -8,6 +8,8 @@ import {
   Heart,
   Leaf,
   Music,
+  Orbit,
+  Pi,
   Snowflake,
   Sparkles,
   Star,
@@ -49,6 +51,11 @@ const SEASONAL_ICON: Record<
     activeClass: 'text-rose-600 dark:text-rose-400',
     labelKey: 'seasonal.valentine',
   },
+  piday: {
+    Icon: Pi,
+    activeClass: 'text-teal-600 dark:text-teal-300',
+    labelKey: 'seasonal.piday',
+  },
   aprilfools: {
     Icon: Fish,
     activeClass: 'text-cyan-600 dark:text-cyan-300',
@@ -63,6 +70,11 @@ const SEASONAL_ICON: Record<
     Icon: CloudRain,
     activeClass: 'text-sky-600 dark:text-sky-300',
     labelKey: 'seasonal.rain',
+  },
+  starfield: {
+    Icon: Orbit,
+    activeClass: 'text-sky-600 dark:text-sky-300',
+    labelKey: 'seasonal.starfield',
   },
   petals: {
     Icon: Flower2,

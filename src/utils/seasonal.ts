@@ -4,9 +4,11 @@ export type SeasonalEffect =
   | 'aurora'
   | 'christmas'
   | 'valentine'
+  | 'piday'
   | 'aprilfools'
   | 'easter'
   | 'rain'
+  | 'starfield'
   | 'petals'
   | 'music'
   | 'perseids'
@@ -23,9 +25,11 @@ export const SEASONAL_EFFECTS: readonly SeasonalEffect[] = [
   'aurora',
   'christmas',
   'valentine',
+  'piday',
   'aprilfools',
   'easter',
   'rain',
+  'starfield',
   'petals',
   'music',
   'perseids',
@@ -92,6 +96,11 @@ export function getSeasonalEffect(date: Date = new Date()): ActiveSeasonalEffect
     return 'valentine';
   }
 
+  // Pi Day (Mar 14)
+  if (month === 3 && day === 14) {
+    return 'piday';
+  }
+
   // April Fools' Day (Apr 1)
   if (month === 4 && day === 1) {
     return 'aprilfools';
@@ -105,6 +114,11 @@ export function getSeasonalEffect(date: Date = new Date()): ActiveSeasonalEffect
   // Spring showers / giboulées (Apr 2 - Apr 10, outside Easter weekend)
   if (month === 4 && day >= 2 && day <= 10) {
     return 'rain';
+  }
+
+  // May the 4th starfield (May 4)
+  if (month === 5 && day === 4) {
+    return 'starfield';
   }
 
   // Fête de la Musique / Summer Solstice (Jun 21)
