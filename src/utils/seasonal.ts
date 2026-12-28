@@ -1,8 +1,15 @@
 export type SeasonalEffect =
   | 'snow'
   | 'fireworks'
+  | 'aurora'
+  | 'christmas'
   | 'valentine'
+  | 'aprilfools'
+  | 'easter'
+  | 'rain'
   | 'petals'
+  | 'music'
+  | 'perseids'
   | 'fireflies'
   | 'leaves'
   | 'halloween'
@@ -13,8 +20,15 @@ export type ActiveSeasonalEffect = Exclude<SeasonalEffect, 'none'>;
 export const SEASONAL_EFFECTS: readonly SeasonalEffect[] = [
   'snow',
   'fireworks',
+  'aurora',
+  'christmas',
   'valentine',
+  'aprilfools',
+  'easter',
+  'rain',
   'petals',
+  'music',
+  'perseids',
   'fireflies',
   'leaves',
   'halloween',
@@ -22,8 +36,37 @@ export const SEASONAL_EFFECTS: readonly SeasonalEffect[] = [
 ] as const;
 
 /**
- * Resolves the active seasonal or holiday effect for a given local date.
- * Special holidays take precedence over the broader astronomical/meteorological season.
+ * Computes the Gregorian Easter Sunday date for a given year (Meeus/Jones/Butcher algorithm).
+ */
+export function getEasterSunday(year: number): Date {
+  const a = year % 19;
+  const b = Math.floor(year / 100);
+  const c = year % 100;
+  const d = Math.floor(b / 4);
+  const e = b % 4;
+  const f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4);
+  const k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31); // 3 = March, 4 = April
+  const day = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(year, month - 1, day);
+}
+
+function isEasterWeekend(date: Date): boolean {
+  const easter = getEasterSunday(date.getFullYear());
+  const current = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const diffDays = Math.round((current.getTime() - easter.getTime()) / 86_400_000);
+  // Easter Saturday (-1), Easter Sunday (0), and Easter Monday (+1)
+  return diffDays >= -1 && diffDays <= 1;
+}
+
+/**
+ * Resolves the active seasonal, astronomical, or holiday effect for a given local date.
+ * Specific holidays and astronomical events take precedence over the broader season.
  */
 export function getSeasonalEffect(date: Date = new Date()): ActiveSeasonalEffect {
   const month = date.getMonth() + 1; // 1..12
@@ -34,9 +77,44 @@ export function getSeasonalEffect(date: Date = new Date()): ActiveSeasonalEffect
     return 'fireworks';
   }
 
+  // Winter Solstice aurora (Dec 21)
+  if (month === 12 && day === 21) {
+    return 'aurora';
+  }
+
+  // Christmas week (Dec 20 - Dec 26, excluding Dec 21 solstice above)
+  if (month === 12 && day >= 20 && day <= 26) {
+    return 'christmas';
+  }
+
   // Valentine's Day (Feb 13 - Feb 15)
   if (month === 2 && day >= 13 && day <= 15) {
     return 'valentine';
+  }
+
+  // April Fools' Day (Apr 1)
+  if (month === 4 && day === 1) {
+    return 'aprilfools';
+  }
+
+  // Easter weekend (Sat - Mon, dynamically computed per year)
+  if (isEasterWeekend(date)) {
+    return 'easter';
+  }
+
+  // Spring showers / giboulées (Apr 2 - Apr 10, outside Easter weekend)
+  if (month === 4 && day >= 2 && day <= 10) {
+    return 'rain';
+  }
+
+  // Fête de la Musique / Summer Solstice (Jun 21)
+  if (month === 6 && day === 21) {
+    return 'music';
+  }
+
+  // Perseid meteor shower peak (Aug 11 - Aug 13)
+  if (month === 8 && day >= 11 && day <= 13) {
+    return 'perseids';
   }
 
   // Halloween week (Oct 25 - Oct 31)

@@ -1,12 +1,19 @@
 import React from 'react';
 import {
+  CloudRain,
+  Egg,
+  Fish,
   Flower2,
   Ghost,
   Heart,
   Leaf,
+  Music,
   Snowflake,
   Sparkles,
+  Star,
   Sun,
+  TreePine,
+  Waves,
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSeasonal } from '../../context/SeasonalContext';
@@ -27,15 +34,50 @@ const SEASONAL_ICON: Record<
     activeClass: 'text-amber-600 dark:text-amber-300',
     labelKey: 'seasonal.fireworks',
   },
+  aurora: {
+    Icon: Waves,
+    activeClass: 'text-teal-600 dark:text-teal-300',
+    labelKey: 'seasonal.aurora',
+  },
+  christmas: {
+    Icon: TreePine,
+    activeClass: 'text-emerald-600 dark:text-emerald-400',
+    labelKey: 'seasonal.christmas',
+  },
   valentine: {
     Icon: Heart,
     activeClass: 'text-rose-600 dark:text-rose-400',
     labelKey: 'seasonal.valentine',
   },
+  aprilfools: {
+    Icon: Fish,
+    activeClass: 'text-cyan-600 dark:text-cyan-300',
+    labelKey: 'seasonal.aprilfools',
+  },
+  easter: {
+    Icon: Egg,
+    activeClass: 'text-violet-600 dark:text-violet-300',
+    labelKey: 'seasonal.easter',
+  },
+  rain: {
+    Icon: CloudRain,
+    activeClass: 'text-sky-600 dark:text-sky-300',
+    labelKey: 'seasonal.rain',
+  },
   petals: {
     Icon: Flower2,
     activeClass: 'text-pink-600 dark:text-pink-300',
     labelKey: 'seasonal.petals',
+  },
+  music: {
+    Icon: Music,
+    activeClass: 'text-indigo-600 dark:text-indigo-300',
+    labelKey: 'seasonal.music',
+  },
+  perseids: {
+    Icon: Star,
+    activeClass: 'text-amber-600 dark:text-amber-300',
+    labelKey: 'seasonal.perseids',
   },
   fireflies: {
     Icon: Sun,

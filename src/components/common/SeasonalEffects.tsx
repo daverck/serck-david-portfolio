@@ -14,6 +14,7 @@ interface DriftParticle {
   rotation: number;
   rotationSpeed: number;
   colorIndex: number;
+  variant: number;
 }
 
 interface FireworkRocket {
@@ -61,12 +62,49 @@ interface BatEntity {
   alpha: number;
 }
 
+interface MeteorEntity {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  length: number;
+  alpha: number;
+  decay: number;
+  color: string;
+}
+
+interface FishEntity {
+  x: number;
+  y: number;
+  vx: number;
+  size: number;
+  swimPhase: number;
+  swimSpeed: number;
+  alpha: number;
+  colorIndex: number;
+}
+
+interface RainDrop {
+  x: number;
+  y: number;
+  length: number;
+  speed: number;
+  alpha: number;
+}
+
 const PALETTES = {
   light: {
     snow: ['#64748b', '#0ea5e9', '#94a3b8'],
     fireworks: ['#0d9488', '#0284c7', '#d97706', '#e11d48', '#7c3aed'],
+    aurora: ['#0d9488', '#0284c7', '#7c3aed', '#10b981'],
+    christmas: ['#64748b', '#d97706', '#0ea5e9', '#dc2626', '#059669'],
     valentine: ['#e11d48', '#f43f5e', '#fb7185'],
+    aprilfools: ['#0d9488', '#0284c7', '#06b6d4', '#f59e0b'],
+    easter: ['#a78bfa', '#34d399', '#fbbf24', '#f472b6', '#38bdf8'],
+    rain: ['#0284c7', '#64748b', '#0ea5e9'],
     petals: ['#f472b6', '#fb7185', '#fbcfe8', '#fda4af'],
+    music: ['#4f46e5', '#0d9488', '#7c3aed', '#e11d48'],
+    perseids: ['#0284c7', '#4f46e5', '#d97706'],
     fireflies: ['#0d9488', '#d97706', '#0ea5e9'],
     leaves: ['#d97706', '#ea580c', '#b45309', '#ca8a04'],
     halloween: ['#ea580c', '#d97706', '#7c3aed'],
@@ -75,8 +113,15 @@ const PALETTES = {
   dark: {
     snow: ['#ffffff', '#e0f2fe', '#ccfbf1'],
     fireworks: ['#2dd4bf', '#38bdf8', '#fbbf24', '#fb7185', '#a78bfa'],
+    aurora: ['#2dd4bf', '#38bdf8', '#a78bfa', '#34d399'],
+    christmas: ['#ffffff', '#fbbf24', '#e0f2fe', '#fb7185', '#34d399'],
     valentine: ['#fb7185', '#f43f5e', '#fda4af'],
+    aprilfools: ['#2dd4bf', '#38bdf8', '#67e8f9', '#fbbf24'],
+    easter: ['#c4b5fd', '#6ee7b7', '#fde047', '#f9a8d4', '#7dd3fc'],
+    rain: ['#7dd3fc', '#94a3b8', '#bae6fd'],
     petals: ['#f9a8d4', '#fda4af', '#fbcfe8', '#f472b6'],
+    music: ['#818cf8', '#2dd4bf', '#c084fc', '#fb7185'],
+    perseids: ['#ffffff', '#bae6fd', '#fde68a'],
     fireflies: ['#fde047', '#2dd4bf', '#38bdf8'],
     leaves: ['#f59e0b', '#fb923c', '#f97316', '#eab308'],
     halloween: ['#fb923c', '#f59e0b', '#a78bfa'],
@@ -106,6 +151,70 @@ function drawLeaf(ctx: CanvasRenderingContext2D, size: number) {
   ctx.fill();
 }
 
+function drawFourPointStar(ctx: CanvasRenderingContext2D, size: number) {
+  const inner = size * 0.28;
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const r = i % 2 === 0 ? size : inner;
+    const angle = (Math.PI / 4) * i;
+    const x = Math.cos(angle) * r;
+    const y = Math.sin(angle) * r;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawEasterEgg(ctx: CanvasRenderingContext2D, size: number) {
+  ctx.beginPath();
+  ctx.moveTo(0, -size);
+  ctx.bezierCurveTo(size * 0.72, -size * 0.7, size * 0.82, size * 0.75, 0, size);
+  ctx.bezierCurveTo(-size * 0.82, size * 0.75, -size * 0.72, -size * 0.7, 0, -size);
+  ctx.fill();
+}
+
+function drawMusicNote(ctx: CanvasRenderingContext2D, size: number, beamed: boolean) {
+  ctx.beginPath();
+  ctx.ellipse(0, 0, size * 0.42, size * 0.3, -0.35, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.lineWidth = Math.max(1.2, size * 0.16);
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(size * 0.35, 0);
+  ctx.lineTo(size * 0.35, -size * 1.35);
+
+  if (beamed) {
+    ctx.lineTo(size * 1.2, -size * 1.15);
+    ctx.lineTo(size * 1.2, size * 0.15);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(size * 0.86, size * 0.18, size * 0.42, size * 0.3, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    ctx.quadraticCurveTo(size * 0.95, -size * 1.15, size * 0.85, -size * 0.6);
+    ctx.stroke();
+  }
+}
+
+function drawFish(ctx: CanvasRenderingContext2D, size: number, tailWag: number) {
+  // Minimalist stylized fish facing +X
+  ctx.beginPath();
+  ctx.ellipse(0, 0, size * 0.9, size * 0.45, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Animated forked tail
+  const wag = Math.sin(tailWag) * size * 0.22;
+  ctx.beginPath();
+  ctx.moveTo(-size * 0.75, 0);
+  ctx.lineTo(-size * 1.35, -size * 0.42 + wag);
+  ctx.lineTo(-size * 1.15, wag * 0.5);
+  ctx.lineTo(-size * 1.35, size * 0.42 + wag);
+  ctx.closePath();
+  ctx.fill();
+}
+
 function drawBat(ctx: CanvasRenderingContext2D, size: number, wingAngle: number) {
   const wingY = Math.sin(wingAngle) * size * 0.55;
   ctx.beginPath();
@@ -128,8 +237,15 @@ function createDriftParticles(
   const counts: Record<ActiveSeasonalEffect, number> = {
     snow: isCompact ? 32 : 58,
     fireworks: 0,
+    aurora: isCompact ? 16 : 30, // Subtle twinkling arctic stars
+    christmas: isCompact ? 30 : 52,
     valentine: isCompact ? 14 : 24,
+    aprilfools: isCompact ? 10 : 18, // Subtle rising bubbles
+    easter: isCompact ? 18 : 30,
+    rain: 0,
     petals: isCompact ? 18 : 32,
+    music: isCompact ? 12 : 22,
+    perseids: isCompact ? 22 : 42, // Twinkling night stars
     fireflies: isCompact ? 18 : 30,
     leaves: isCompact ? 14 : 24,
     halloween: isCompact ? 16 : 26,
@@ -139,47 +255,67 @@ function createDriftParticles(
   const particles: DriftParticle[] = [];
 
   for (let i = 0; i < count; i++) {
-    const isRising = effect === 'valentine' || effect === 'halloween';
+    const isRising =
+      effect === 'valentine' ||
+      effect === 'halloween' ||
+      effect === 'music' ||
+      effect === 'aprilfools';
+    const isStaticStar = effect === 'aurora' || effect === 'perseids';
     const isFirefly = effect === 'fireflies';
 
     particles.push({
       x: Math.random() * width,
-      y: Math.random() * height,
+      y: isStaticStar ? Math.random() * (height * 0.65) : Math.random() * height,
       size:
-        effect === 'snow'
+        effect === 'snow' || effect === 'christmas'
           ? 1.5 + Math.random() * 2.8
-          : effect === 'fireflies'
-            ? 1.8 + Math.random() * 2.4
-            : effect === 'leaves'
-              ? 5 + Math.random() * 5
-              : effect === 'petals'
-                ? 4.5 + Math.random() * 4.5
-                : effect === 'valentine'
-                  ? 5 + Math.random() * 5
-                  : 1.6 + Math.random() * 2.4,
-      vx: isFirefly
-        ? (Math.random() - 0.5) * 18
-        : effect === 'petals' || effect === 'leaves'
-          ? 8 + Math.random() * 18
-          : (Math.random() - 0.5) * 12,
-      vy: isFirefly
-        ? (Math.random() - 0.5) * 14
-        : isRising
-          ? -(14 + Math.random() * 22)
-          : effect === 'snow'
-            ? 20 + Math.random() * 34
-            : 22 + Math.random() * 28,
+          : isStaticStar
+            ? 1.0 + Math.random() * 1.8
+            : effect === 'fireflies'
+              ? 1.8 + Math.random() * 2.4
+              : effect === 'aprilfools'
+                ? 2.0 + Math.random() * 3.0
+                : effect === 'music'
+                  ? 6.5 + Math.random() * 4.5
+                  : effect === 'easter'
+                    ? 4.2 + Math.random() * 3.8
+                    : effect === 'leaves'
+                      ? 5 + Math.random() * 5
+                      : effect === 'petals'
+                        ? 4.5 + Math.random() * 4.5
+                        : effect === 'valentine'
+                          ? 5 + Math.random() * 5
+                          : 1.6 + Math.random() * 2.4,
+      vx: isStaticStar
+        ? 0
+        : isFirefly
+          ? (Math.random() - 0.5) * 18
+          : effect === 'petals' || effect === 'leaves'
+            ? 8 + Math.random() * 18
+            : (Math.random() - 0.5) * 12,
+      vy: isStaticStar
+        ? 0
+        : isFirefly
+          ? (Math.random() - 0.5) * 14
+          : isRising
+            ? -(14 + Math.random() * 22)
+            : effect === 'snow' || effect === 'christmas'
+              ? 18 + Math.random() * 32
+              : 22 + Math.random() * 28,
       alpha:
-        effect === 'snow'
-          ? 0.28 + Math.random() * 0.42
-          : effect === 'fireflies'
-            ? 0.25 + Math.random() * 0.55
-            : 0.22 + Math.random() * 0.35,
+        effect === 'snow' || effect === 'christmas'
+          ? 0.28 + Math.random() * 0.44
+          : isStaticStar
+            ? 0.25 + Math.random() * 0.5
+            : effect === 'fireflies'
+              ? 0.25 + Math.random() * 0.55
+              : 0.24 + Math.random() * 0.34,
       phase: Math.random() * Math.PI * 2,
       phaseSpeed: 0.6 + Math.random() * 1.4,
       rotation: Math.random() * Math.PI * 2,
       rotationSpeed: (Math.random() - 0.5) * 1.4,
       colorIndex: i,
+      variant: i % 3,
     });
   }
 
@@ -202,6 +338,34 @@ function createBats(width: number, height: number): BatEntity[] {
   });
 }
 
+function createFish(width: number, height: number): FishEntity[] {
+  const count = width < 768 ? 5 : 9;
+  return Array.from({ length: count }, (_, idx) => {
+    const goingRight = idx % 2 === 0;
+    return {
+      x: Math.random() * width,
+      y: height * (0.14 + Math.random() * 0.72),
+      vx: (goingRight ? 1 : -1) * (24 + Math.random() * 32),
+      size: 7 + Math.random() * 6,
+      swimPhase: Math.random() * Math.PI * 2,
+      swimSpeed: 5 + Math.random() * 3.5,
+      alpha: 0.24 + Math.random() * 0.24,
+      colorIndex: idx,
+    };
+  });
+}
+
+function createRainDrops(width: number, height: number): RainDrop[] {
+  const count = width < 768 ? 38 : 72;
+  return Array.from({ length: count }, () => ({
+    x: Math.random() * (width + 160),
+    y: Math.random() * height,
+    length: 12 + Math.random() * 18,
+    speed: 360 + Math.random() * 240,
+    alpha: 0.16 + Math.random() * 0.24,
+  }));
+}
+
 export const SeasonalEffects: React.FC = () => {
   const { effect, enabled } = useSeasonal();
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -216,6 +380,7 @@ export const SeasonalEffects: React.FC = () => {
 
     let rafId = 0;
     let lastTime = 0;
+    let elapsed = 0;
     let width = window.innerWidth;
     let height = window.innerHeight;
     let isDark = document.documentElement.classList.contains('dark');
@@ -235,15 +400,20 @@ export const SeasonalEffects: React.FC = () => {
 
     let particles = createDriftParticles(effect, width, height);
     let bats = effect === 'halloween' ? createBats(width, height) : [];
+    let fish = effect === 'aprilfools' ? createFish(width, height) : [];
+    let rainDrops = effect === 'rain' ? createRainDrops(width, height) : [];
+    const meteors: MeteorEntity[] = [];
     const rockets: FireworkRocket[] = [];
     const sparks: FireworkSpark[] = [];
     const flashes: FireworkFlash[] = [];
     let nextRocketCooldown = 0.25;
+    let nextMeteorCooldown = 0.5;
 
     const spawnRocket = () => {
       const colors = isDark ? PALETTES.dark.fireworks : PALETTES.light.fireworks;
       const primaryIdx = Math.floor(Math.random() * colors.length);
-      const secondaryIdx = (primaryIdx + 1 + Math.floor(Math.random() * (colors.length - 1))) % colors.length;
+      const secondaryIdx =
+        (primaryIdx + 1 + Math.floor(Math.random() * (colors.length - 1))) % colors.length;
       const startX = width * (0.12 + Math.random() * 0.76);
       const startY = height + 12;
       rockets.push({
@@ -314,10 +484,64 @@ export const SeasonalEffects: React.FC = () => {
       }
     };
 
+    const spawnMeteor = () => {
+      const colors = isDark ? PALETTES.dark.perseids : PALETTES.light.perseids;
+      const angle = Math.PI * (0.68 + Math.random() * 0.12); // Diagonal top-right to bottom-left
+      const speed = 520 + Math.random() * 340;
+      meteors.push({
+        x: width * (0.25 + Math.random() * 0.85),
+        y: height * (Math.random() * 0.32),
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        length: 75 + Math.random() * 90,
+        alpha: isDark ? 0.88 : 0.68,
+        decay: 0.9 + Math.random() * 0.5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+      });
+    };
+
+    const renderAurora = (palette: readonly string[]) => {
+      const ribbonCount = 3;
+      for (let r = 0; r < ribbonCount; r++) {
+        const baseY = height * (0.09 + r * 0.085);
+        const bandHeight = height * (0.18 + r * 0.04);
+        const color = palette[r % palette.length];
+        const nextColor = palette[(r + 1) % palette.length];
+
+        ctx.save();
+        ctx.beginPath();
+        const steps = 14;
+        for (let i = 0; i <= steps; i++) {
+          const x = (width / steps) * i;
+          const wave =
+            Math.sin(elapsed * (0.45 + r * 0.12) + i * 0.55 + r * 1.8) * 28 +
+            Math.cos(elapsed * 0.25 + i * 0.35) * 16;
+          const y = baseY + wave;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.lineTo(width, baseY + bandHeight);
+        ctx.lineTo(0, baseY + bandHeight);
+        ctx.closePath();
+
+        const grad = ctx.createLinearGradient(0, baseY - 30, 0, baseY + bandHeight);
+        grad.addColorStop(0, 'transparent');
+        grad.addColorStop(0.35, color);
+        grad.addColorStop(0.68, nextColor);
+        grad.addColorStop(1, 'transparent');
+
+        ctx.globalAlpha = isDark ? 0.14 : 0.11;
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.restore();
+      }
+    };
+
     const renderFrame = (timestamp: number) => {
       if (!lastTime) lastTime = timestamp;
       const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
       lastTime = timestamp;
+      elapsed += dt;
 
       ctx.clearRect(0, 0, width, height);
       const palette = isDark ? PALETTES.dark : PALETTES.light;
@@ -326,14 +550,12 @@ export const SeasonalEffects: React.FC = () => {
         nextRocketCooldown -= dt;
         if (nextRocketCooldown <= 0 && rockets.length < 5) {
           spawnRocket();
-          // Occasional double salvo for a more festive sky
           if (Math.random() < 0.35 && rockets.length < 5) {
             spawnRocket();
           }
           nextRocketCooldown = 0.75 + Math.random() * 1.1;
         }
 
-        // Render expanding detonation flashes
         for (let i = flashes.length - 1; i >= 0; i--) {
           const f = flashes[i];
           f.radius += (f.maxRadius - f.radius) * Math.min(1, dt * 8);
@@ -362,7 +584,6 @@ export const SeasonalEffects: React.FC = () => {
           r.y += r.vy * dt;
           r.vy += 150 * dt;
 
-          // Comet tail + bright rocket head
           ctx.save();
           ctx.strokeStyle = r.color;
           ctx.lineWidth = 2.6;
@@ -405,7 +626,6 @@ export const SeasonalEffects: React.FC = () => {
             continue;
           }
 
-          // Subtle glitter twinkle as sparks fade out
           const twinkle = s.alpha < 0.4 ? 0.6 + 0.4 * Math.sin(s.twinklePhase) : 1;
           const renderAlpha = Math.max(0, s.alpha * twinkle);
 
@@ -419,62 +639,110 @@ export const SeasonalEffects: React.FC = () => {
             ctx.shadowColor = s.color;
             ctx.shadowBlur = 8;
           }
-          // Luminous trailing streak
           ctx.beginPath();
           ctx.moveTo(s.prevX - s.vx * 0.022, s.prevY - s.vy * 0.022);
           ctx.lineTo(s.x, s.y);
           ctx.stroke();
 
-          // Bright spark tip
           ctx.beginPath();
           ctx.arc(s.x, s.y, s.size * 0.65, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         }
+      } else if (effect === 'rain') {
+        const colors = palette.rain;
+        for (let i = 0; i < rainDrops.length; i++) {
+          const d = rainDrops[i];
+          const windX = -0.22 * d.speed;
+          d.x += windX * dt;
+          d.y += d.speed * dt;
+
+          if (d.y > height + 20 || d.x < -30) {
+            d.y = -20 - Math.random() * 40;
+            d.x = Math.random() * (width + 180);
+          }
+
+          ctx.save();
+          ctx.globalAlpha = d.alpha;
+          ctx.strokeStyle = colors[i % colors.length];
+          ctx.lineWidth = 1.1;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x - d.length * 0.22, d.y + d.length);
+          ctx.stroke();
+          ctx.restore();
+        }
       } else {
+        if (effect === 'aurora') {
+          renderAurora(palette.aurora);
+        }
+
         const colors = palette[effect];
+        const isStaticStar = effect === 'aurora' || effect === 'perseids';
+
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
           p.phase += p.phaseSpeed * dt;
           p.rotation += p.rotationSpeed * dt;
 
-          if (effect === 'fireflies') {
-            p.x += (p.vx + Math.sin(p.phase) * 14) * dt;
-            p.y += (p.vy + Math.cos(p.phase * 0.8) * 12) * dt;
-            if (p.x < -10) p.x = width + 10;
-            if (p.x > width + 10) p.x = -10;
-            if (p.y < -10) p.y = height + 10;
-            if (p.y > height + 10) p.y = -10;
-          } else {
-            const sway = Math.sin(p.phase) * (effect === 'snow' ? 16 : 26);
-            p.x += (p.vx + sway) * dt;
-            p.y += p.vy * dt;
+          if (!isStaticStar) {
+            if (effect === 'fireflies') {
+              p.x += (p.vx + Math.sin(p.phase) * 14) * dt;
+              p.y += (p.vy + Math.cos(p.phase * 0.8) * 12) * dt;
+              if (p.x < -10) p.x = width + 10;
+              if (p.x > width + 10) p.x = -10;
+              if (p.y < -10) p.y = height + 10;
+              if (p.y > height + 10) p.y = -10;
+            } else {
+              const sway = Math.sin(p.phase) * (effect === 'snow' || effect === 'christmas' ? 16 : 26);
+              p.x += (p.vx + sway) * dt;
+              p.y += p.vy * dt;
 
-            if (p.vy > 0 && p.y > height + 16) {
-              p.y = -14;
-              p.x = Math.random() * width;
-            } else if (p.vy < 0 && p.y < -16) {
-              p.y = height + 14;
-              p.x = Math.random() * width;
+              if (p.vy > 0 && p.y > height + 16) {
+                p.y = -14;
+                p.x = Math.random() * width;
+              } else if (p.vy < 0 && p.y < -16) {
+                p.y = height + 14;
+                p.x = Math.random() * width;
+              }
+              if (p.x > width + 20) p.x = -16;
+              if (p.x < -20) p.x = width + 16;
             }
-            if (p.x > width + 20) p.x = -16;
-            if (p.x < -20) p.x = width + 16;
           }
 
           const color = colors[p.colorIndex % colors.length];
           const pulseAlpha =
-            effect === 'fireflies' ? p.alpha * (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(p.phase * 1.6))) : p.alpha;
+            effect === 'fireflies' || isStaticStar
+              ? p.alpha * (0.3 + 0.7 * (0.5 + 0.5 * Math.sin(p.phase * 1.6)))
+              : p.alpha;
 
           ctx.save();
           ctx.globalAlpha = pulseAlpha;
           ctx.fillStyle = color;
+          ctx.strokeStyle = color;
           ctx.translate(p.x, p.y);
-          ctx.rotate(p.rotation);
+          if (effect !== 'music' && effect !== 'aprilfools') {
+            ctx.rotate(p.rotation);
+          }
 
-          if (effect === 'snow' || effect === 'halloween') {
+          if (effect === 'snow' || effect === 'halloween' || isStaticStar) {
             ctx.beginPath();
             ctx.arc(0, 0, p.size, 0, Math.PI * 2);
             ctx.fill();
+          } else if (effect === 'christmas') {
+            if (p.variant === 0) {
+              // Twinkling golden/festive 4-point star
+              if (isDark) {
+                ctx.shadowColor = color;
+                ctx.shadowBlur = 8;
+              }
+              drawFourPointStar(ctx, p.size * 2.1);
+            } else {
+              ctx.beginPath();
+              ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+              ctx.fill();
+            }
           } else if (effect === 'fireflies') {
             ctx.shadowColor = color;
             ctx.shadowBlur = 10;
@@ -487,9 +755,97 @@ export const SeasonalEffects: React.FC = () => {
             drawPetal(ctx, p.size);
           } else if (effect === 'leaves') {
             drawLeaf(ctx, p.size);
+          } else if (effect === 'easter') {
+            if (p.variant === 0) {
+              drawEasterEgg(ctx, p.size);
+            } else {
+              ctx.fillRect(-p.size * 0.55, -p.size * 0.3, p.size * 1.1, p.size * 0.6);
+            }
+          } else if (effect === 'music') {
+            drawMusicNote(ctx, p.size, p.variant === 0);
+          } else if (effect === 'aprilfools') {
+            // Subtle rising air bubbles
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+            ctx.stroke();
           }
 
           ctx.restore();
+        }
+
+        if (effect === 'perseids') {
+          nextMeteorCooldown -= dt;
+          if (nextMeteorCooldown <= 0 && meteors.length < 3) {
+            spawnMeteor();
+            nextMeteorCooldown = 0.8 + Math.random() * 1.6;
+          }
+
+          for (let i = meteors.length - 1; i >= 0; i--) {
+            const m = meteors[i];
+            m.x += m.vx * dt;
+            m.y += m.vy * dt;
+            m.alpha -= m.decay * dt;
+
+            if (m.alpha <= 0.02 || m.x < -120 || m.y > height + 120) {
+              meteors.splice(i, 1);
+              continue;
+            }
+
+            const speed = Math.hypot(m.vx, m.vy) || 1;
+            const tailX = m.x - (m.vx / speed) * m.length;
+            const tailY = m.y - (m.vy / speed) * m.length;
+
+            ctx.save();
+            const grad = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
+            grad.addColorStop(0, m.color);
+            grad.addColorStop(1, 'transparent');
+
+            ctx.globalAlpha = Math.max(0, m.alpha);
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 2.0;
+            ctx.lineCap = 'round';
+            if (isDark) {
+              ctx.shadowColor = m.color;
+              ctx.shadowBlur = 10;
+            }
+            ctx.beginPath();
+            ctx.moveTo(m.x, m.y);
+            ctx.lineTo(tailX, tailY);
+            ctx.stroke();
+
+            ctx.fillStyle = isDark ? '#ffffff' : m.color;
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, 1.9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        if (effect === 'aprilfools') {
+          const fishColors = palette.aprilfools;
+          for (let i = 0; i < fish.length; i++) {
+            const f = fish[i];
+            f.swimPhase += f.swimSpeed * dt;
+            f.x += f.vx * dt;
+            f.y += Math.sin(f.swimPhase * 0.45) * 10 * dt;
+
+            if (f.vx > 0 && f.x > width + 36) {
+              f.x = -36;
+              f.y = height * (0.14 + Math.random() * 0.72);
+            } else if (f.vx < 0 && f.x < -36) {
+              f.x = width + 36;
+              f.y = height * (0.14 + Math.random() * 0.72);
+            }
+
+            ctx.save();
+            ctx.globalAlpha = f.alpha;
+            ctx.fillStyle = fishColors[f.colorIndex % fishColors.length];
+            ctx.translate(f.x, f.y);
+            if (f.vx < 0) ctx.scale(-1, 1);
+            drawFish(ctx, f.size, f.swimPhase);
+            ctx.restore();
+          }
         }
 
         if (effect === 'halloween') {
@@ -542,9 +898,9 @@ export const SeasonalEffects: React.FC = () => {
     const onResize = () => {
       resize();
       particles = createDriftParticles(effect, width, height);
-      if (effect === 'halloween') {
-        bats = createBats(width, height);
-      }
+      if (effect === 'halloween') bats = createBats(width, height);
+      if (effect === 'aprilfools') fish = createFish(width, height);
+      if (effect === 'rain') rainDrops = createRainDrops(width, height);
     };
 
     const themeObserver = new MutationObserver(() => {
