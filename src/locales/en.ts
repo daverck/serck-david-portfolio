@@ -209,6 +209,17 @@ export const en: Record<TranslationKey, string> = {
   'hk.stack.cat.ai': 'Edge AI & MLOps',
   'hk.stack.cat.web': 'Web & Visualization',
 
+  // Seasonal Effects
+  'seasonal.enable': 'Enable seasonal animation',
+  'seasonal.disable': 'Disable seasonal animation',
+  'seasonal.snow': 'Snow',
+  'seasonal.fireworks': 'Fireworks',
+  'seasonal.valentine': "Valentine's Day",
+  'seasonal.petals': 'Spring',
+  'seasonal.fireflies': 'Summer',
+  'seasonal.leaves': 'Autumn',
+  'seasonal.halloween': 'Halloween',
+
   // Accessibility & Footer
   'common.skipToContent': 'Skip to main content',
   'common.backToTop': 'Back to top',

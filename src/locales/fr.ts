@@ -207,6 +207,17 @@ export const fr = {
   'hk.stack.cat.ai': 'Edge AI & MLOps',
   'hk.stack.cat.web': 'Web & Visualisation',
 
+  // Seasonal Effects
+  'seasonal.enable': "Activer l'animation saisonnière",
+  'seasonal.disable': "Désactiver l'animation saisonnière",
+  'seasonal.snow': 'Neige',
+  'seasonal.fireworks': "Feux d'artifice",
+  'seasonal.valentine': 'Saint-Valentin',
+  'seasonal.petals': 'Printemps',
+  'seasonal.fireflies': 'Été',
+  'seasonal.leaves': 'Automne',
+  'seasonal.halloween': 'Halloween',
+
   // Accessibility & Footer
   'common.skipToContent': 'Aller au contenu principal',
   'common.backToTop': 'Haut de page',

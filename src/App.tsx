@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from 'react-router';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { ToastProvider } from './context/ToastContext';
+import { SeasonalProvider } from './context/SeasonalContext';
 import { Layout } from './components/layout/Layout';
 import { HomePage } from './pages/HomePage';
 import { EmployerDetailPage } from './pages/EmployerDetailPage';
@@ -18,10 +19,12 @@ const LocalizedLayout: React.FC = () => {
   return (
     <LanguageProvider initialLanguage={lang}>
       <ToastProvider>
-        <SeoMetadata />
-        <Layout>
-          <Outlet />
-        </Layout>
+        <SeasonalProvider>
+          <SeoMetadata />
+          <Layout>
+            <Outlet />
+          </Layout>
+        </SeasonalProvider>
       </ToastProvider>
     </LanguageProvider>
   );

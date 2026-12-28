@@ -8,6 +8,9 @@ import { useLanguage } from '../../context/LanguageContext';
 const ChatBot = lazy(() =>
   import('../common/ChatBot').then((m) => ({ default: m.ChatBot }))
 );
+const SeasonalEffects = lazy(() =>
+  import('../common/SeasonalEffects').then((m) => ({ default: m.SeasonalEffects }))
+);
 
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { pathname, hash } = useLocation();
@@ -46,6 +49,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       </a>
 
       <AmbientBackground />
+      {isClient && (
+        <Suspense fallback={null}>
+          <SeasonalEffects />
+        </Suspense>
+      )}
       <Header />
       <main id="main-content" tabIndex={-1} className="flex-grow relative z-10 focus:outline-none">
         {children}

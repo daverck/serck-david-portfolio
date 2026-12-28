@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router';
 import { ThemeToggle } from '../common/ThemeToggle';
+import { SeasonalToggle } from '../common/SeasonalToggle';
 import { LanguageToggle } from '../common/LanguageToggle';
 import { useLanguage } from '../../context/LanguageContext';
 import { useActiveSection } from '../../hooks/useActiveSection';
@@ -199,13 +200,17 @@ export const Header: React.FC = () => {
           {/* Language Selector */}
           <LanguageToggle />
 
+          {/* Seasonal Effects Toggle */}
+          <SeasonalToggle />
+
           {/* Theme Toggle Button */}
           <ThemeToggle />
         </nav>
 
-        {/* Mobile menu trigger, LanguageToggle & ThemeToggle */}
+        {/* Mobile menu trigger, LanguageToggle, SeasonalToggle & ThemeToggle */}
         <div className="flex items-center gap-2 md:hidden">
           <LanguageToggle />
+          <SeasonalToggle />
           <ThemeToggle />
           <button
             type="button"
