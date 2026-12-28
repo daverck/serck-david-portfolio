@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { GithubIcon } from '../common/Icons';
 import { ScrollReveal } from '../common/ScrollReveal';
+import { handleSpotlightMove } from '../../utils/spotlight';
 import {
   Smartphone,
   Cpu,
@@ -324,7 +325,8 @@ export const HealthKicksShowcase: React.FC = () => {
                 return (
                   <div
                     key={idx}
-                    className="p-5 rounded-2xl bg-white dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/70 hover:border-teal-500/50 dark:hover:border-teal-500/50 transition-colors shadow-sm flex flex-col justify-between"
+                    onPointerMove={handleSpotlightMove}
+                    className="spotlight-card p-5 rounded-2xl bg-white dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/70 hover:border-teal-500/50 dark:hover:border-teal-500/50 transition-colors shadow-sm flex flex-col justify-between"
                   >
                     <div>
                       <div className={`w-10 h-10 rounded-xl ${iconBgClass} flex items-center justify-center mb-4`}>
@@ -363,7 +365,8 @@ export const HealthKicksShowcase: React.FC = () => {
                 delay={idx * 60}
               >
                 <div
-                  className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800/90 shadow-sm hover:shadow-xl transition-all duration-300 group h-full"
+                  onPointerMove={handleSpotlightMove}
+                  className="spotlight-card p-6 sm:p-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800/90 shadow-sm hover:shadow-xl transition-all duration-300 group h-full"
                 >
                   <div className="flex items-start gap-4">
                     <div className={`p-3 rounded-2xl bg-gradient-to-br ${item.color} text-white shadow-md group-hover:scale-105 transition-transform shrink-0`}>
@@ -414,7 +417,8 @@ export const HealthKicksShowcase: React.FC = () => {
                     href={mod.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-5 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 hover:border-brand-500/50 dark:hover:border-brand-500/50 hover:shadow-lg transition-all group flex flex-col justify-between h-full"
+                    onPointerMove={handleSpotlightMove}
+                    className="spotlight-card p-5 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 hover:border-brand-500/50 dark:hover:border-brand-500/50 hover:shadow-lg transition-all group flex flex-col justify-between h-full"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-2">
