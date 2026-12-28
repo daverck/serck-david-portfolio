@@ -22,6 +22,9 @@ export const en: Record<TranslationKey, string> = {
   'hero.aiIotBadge': 'AI & IoT',
   'hero.spec': 'Angular • Python • Java / Spring',
   'hero.avatarAlt': 'David Serck - Pixel Art',
+  'hero.realPhotoAlt': 'David Serck - Portrait photo',
+  'hero.showRealPhoto': 'Real photo',
+  'hero.showPixelArt': 'Pixel Art',
 
   // Skills
   'skills.badge': 'Stack & Skills',

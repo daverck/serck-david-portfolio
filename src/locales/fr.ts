@@ -20,6 +20,9 @@ export const fr = {
   'hero.aiIotBadge': 'IA & IoT',
   'hero.spec': 'Angular • Python • Java / Spring',
   'hero.avatarAlt': 'David Serck - Pixel Art',
+  'hero.realPhotoAlt': 'David Serck - Portrait photo',
+  'hero.showRealPhoto': 'Voir la photo',
+  'hero.showPixelArt': 'Version Pixel Art',
 
   // Skills
   'skills.badge': 'Stack & Compétences',

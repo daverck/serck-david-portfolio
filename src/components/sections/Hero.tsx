@@ -1,12 +1,16 @@
 import React, { useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
-import { MapPin, ArrowDown, Sparkles, FileDown, Briefcase, Cpu, Mail } from 'lucide-react';
+import { MapPin, ArrowDown, Sparkles, FileDown, Briefcase, Cpu, Mail, Camera } from 'lucide-react';
 
 export const Hero: React.FC = () => {
   const [imgError, setImgError] = useState(false);
+  const [realImgError, setRealImgError] = useState(false);
+  const [showRealPhoto, setShowRealPhoto] = useState(false);
   const { resume, t, cvUrl, cvFileName } = useLanguage();
 
   const avatarUrl = `${import.meta.env.BASE_URL}avatar_long_hair.webp`;
+  const realPhotoUrl = `${import.meta.env.BASE_URL}avatar_real.webp`;
+  const togglePhotoLabel = showRealPhoto ? t('hero.showPixelArt') : t('hero.showRealPhoto');
 
   const badges = [
     { icon: Briefcase, label: t('hero.expBadge') },
@@ -79,29 +83,88 @@ export const Hero: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Column: Avatar Photo (Pixel Art) — rendered immediately for LCP */}
-          <div className="relative shrink-0">
-            <div className="relative w-44 h-44 sm:w-56 sm:h-56 md:w-64 md:h-64 rounded-2xl p-[3px] bg-gradient-to-tr from-brand-600 via-teal-400 to-blue-500 shadow-xl transition-transform duration-300 hover:scale-[1.02]">
-              <div className="relative w-full h-full rounded-[13px] overflow-hidden bg-slate-200/40 dark:bg-slate-800/50 backdrop-blur-sm flex items-center justify-center">
-                {!imgError ? (
-                  <img
-                    src={avatarUrl}
-                    alt={t('hero.avatarAlt')}
-                    width="256"
-                    height="256"
-                    onError={() => setImgError(true)}
-                    className="w-full h-full object-cover select-none"
-                    style={{ imageRendering: 'pixelated' }}
-                    loading="eager"
-                    fetchPriority="high"
-                  />
-                ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-brand-700 to-slate-900 text-white font-extrabold text-5xl">
-                    DS
-                  </div>
-                )}
+          {/* Right Column: Interactive Avatar (Pixel Art default, flips to real portrait on click) */}
+          <div className="relative shrink-0 flex flex-col items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setShowRealPhoto((prev) => !prev)}
+              aria-pressed={showRealPhoto}
+              aria-label={togglePhotoLabel}
+              className="group relative w-44 h-44 sm:w-56 sm:h-56 md:w-64 md:h-64 rounded-2xl p-[3px] bg-gradient-to-tr from-brand-600 via-teal-400 to-blue-500 shadow-xl transition-transform duration-300 hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 cursor-pointer"
+              style={{ perspective: '1000px' }}
+            >
+              <div
+                className="relative w-full h-full rounded-[13px] transition-transform duration-500 motion-reduce:transition-none"
+                style={{
+                  transformStyle: 'preserve-3d',
+                  transform: showRealPhoto ? 'rotateY(180deg)' : 'rotateY(0deg)',
+                }}
+              >
+                {/* Front Face: Pixel Art Illustration (default, LCP candidate) */}
+                <div
+                  className="absolute inset-0 rounded-[13px] overflow-hidden bg-slate-200/40 dark:bg-slate-800/50 backdrop-blur-sm flex items-center justify-center"
+                  style={{ backfaceVisibility: 'hidden' }}
+                >
+                  {!imgError ? (
+                    <img
+                      src={avatarUrl}
+                      alt={t('hero.avatarAlt')}
+                      width="256"
+                      height="256"
+                      onError={() => setImgError(true)}
+                      className="w-full h-full object-cover select-none"
+                      style={{ imageRendering: 'pixelated' }}
+                      loading="eager"
+                      fetchPriority="high"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-brand-700 to-slate-900 text-white font-extrabold text-5xl">
+                      DS
+                    </div>
+                  )}
+                </div>
+
+                {/* Back Face: Real Portrait Photo (initially hidden, deprioritized until flipped) */}
+                <div
+                  className="absolute inset-0 rounded-[13px] overflow-hidden bg-slate-200/40 dark:bg-slate-800/50 flex items-center justify-center"
+                  style={{
+                    backfaceVisibility: 'hidden',
+                    transform: 'rotateY(180deg)',
+                  }}
+                >
+                  {!realImgError ? (
+                    <img
+                      src={realPhotoUrl}
+                      alt={t('hero.realPhotoAlt')}
+                      width="256"
+                      height="256"
+                      onError={() => setRealImgError(true)}
+                      className="w-full h-full object-cover select-none"
+                      loading="lazy"
+                      fetchPriority="low"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-brand-700 to-slate-900 text-white font-extrabold text-5xl">
+                      DS
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowRealPhoto((prev) => !prev)}
+              aria-pressed={showRealPhoto}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-white/85 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200/90 dark:border-slate-800/90 text-slate-700 dark:text-slate-300 hover:border-brand-500/60 hover:text-brand-700 dark:hover:text-brand-400 shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 cursor-pointer"
+            >
+              {showRealPhoto ? (
+                <Sparkles className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" aria-hidden="true" />
+              ) : (
+                <Camera className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" aria-hidden="true" />
+              )}
+              <span>{togglePhotoLabel}</span>
+            </button>
           </div>
         </div>
       </div>
