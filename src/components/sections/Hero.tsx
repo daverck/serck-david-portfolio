@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
-import { ScrollReveal } from '../common/ScrollReveal';
 import { MapPin, ArrowDown, Sparkles, FileDown, Briefcase, Cpu, Mail } from 'lucide-react';
 
 export const Hero: React.FC = () => {
@@ -20,8 +19,8 @@ export const Hero: React.FC = () => {
     <section className="relative min-h-[calc(100svh-5rem)] flex flex-col justify-between py-6 sm:py-8 md:py-10 overflow-hidden">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 w-full flex-grow flex items-center">
         <div className="flex flex-col-reverse md:flex-row items-center gap-10 md:gap-14 w-full">
-          {/* Left Text Column */}
-          <ScrollReveal direction="left" duration={700} className="flex-1 text-center md:text-left relative">
+          {/* Left Text Column — rendered immediately without opacity:0 wrapper to avoid delaying LCP */}
+          <div className="flex-1 text-center md:text-left relative">
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.12]">
               <span className="bg-gradient-to-r from-brand-700 via-teal-600 to-sky-600 dark:from-brand-400 dark:via-teal-300 dark:to-sky-400 bg-clip-text text-transparent">
                 {resume.basics.name}
@@ -78,10 +77,10 @@ export const Hero: React.FC = () => {
                 <span>{t('hero.downloadCv')}</span>
               </a>
             </div>
-          </ScrollReveal>
+          </div>
 
-          {/* Right Column: Avatar Photo (Pixel Art) */}
-          <ScrollReveal direction="right" duration={700} delay={150} className="relative shrink-0">
+          {/* Right Column: Avatar Photo (Pixel Art) — rendered immediately for LCP */}
+          <div className="relative shrink-0">
             <div className="relative w-44 h-44 sm:w-56 sm:h-56 md:w-64 md:h-64 rounded-2xl p-[3px] bg-gradient-to-tr from-brand-600 via-teal-400 to-blue-500 shadow-xl transition-transform duration-300 hover:scale-[1.02]">
               <div className="relative w-full h-full rounded-[13px] overflow-hidden bg-slate-200/40 dark:bg-slate-800/50 backdrop-blur-sm flex items-center justify-center">
                 {!imgError ? (
@@ -103,7 +102,7 @@ export const Hero: React.FC = () => {
                 )}
               </div>
             </div>
-          </ScrollReveal>
+          </div>
         </div>
       </div>
 

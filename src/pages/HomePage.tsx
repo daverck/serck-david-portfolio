@@ -8,7 +8,7 @@ import { Contact } from '../components/sections/Contact';
 
 export const HomePage: React.FC = () => {
   return (
-    <div className="animate-fade-in">
+    <div>
       <Hero />
       <ExperienceTimeline />
       <Skills />
