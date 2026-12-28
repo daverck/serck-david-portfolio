@@ -2,6 +2,7 @@ import React from 'react';
 import { ResumeEducationItem } from '../../types/resume';
 import { RichHtml } from '../common/RichHtml';
 import { GraduationCap, Calendar, ExternalLink as ExternalLinkIcon } from 'lucide-react';
+import { handleSpotlightMove } from '../../utils/spotlight';
 
 interface EducationCardProps {
   item: ResumeEducationItem;
@@ -9,7 +10,10 @@ interface EducationCardProps {
 
 export const EducationCard: React.FC<EducationCardProps> = ({ item }) => {
   return (
-    <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:border-brand-500/40 transition-colors">
+    <div
+      onPointerMove={handleSpotlightMove}
+      className="spotlight-card p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:border-brand-500/40 transition-colors"
+    >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2">
         <h3 className="font-bold text-slate-900 dark:text-white text-base sm:text-lg flex items-center gap-2">
           <GraduationCap className="w-5 h-5 text-teal-600 dark:text-teal-400 shrink-0" />

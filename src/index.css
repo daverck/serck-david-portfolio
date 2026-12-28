@@ -94,3 +94,82 @@
   }
 }
 
+/* Reusable cursor-tracking spotlight border & surface glow for cards */
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.spotlight-card::before,
+.spotlight-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+/* Crisp localized border highlight following the cursor */
+.spotlight-card::before {
+  z-index: 2;
+  padding: 1.5px;
+  background: radial-gradient(
+    260px circle at var(--spotlight-x, -300px) var(--spotlight-y, -300px),
+    rgba(20, 184, 166, 0.78),
+    rgba(2, 132, 199, 0.35) 45%,
+    transparent 72%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+/* Subtle inner surface sheen */
+.spotlight-card::after {
+  z-index: 1;
+  background: radial-gradient(
+    320px circle at var(--spotlight-x, -300px) var(--spotlight-y, -300px),
+    rgba(20, 184, 166, 0.08),
+    transparent 70%
+  );
+}
+
+.dark .spotlight-card::before {
+  background: radial-gradient(
+    280px circle at var(--spotlight-x, -300px) var(--spotlight-y, -300px),
+    rgba(45, 212, 191, 0.85),
+    rgba(56, 189, 248, 0.38) 45%,
+    transparent 72%
+  );
+}
+
+.dark .spotlight-card::after {
+  background: radial-gradient(
+    340px circle at var(--spotlight-x, -300px) var(--spotlight-y, -300px),
+    rgba(45, 212, 191, 0.1),
+    transparent 70%
+  );
+}
+
+@media (hover: hover) {
+  .spotlight-card:hover::before,
+  .spotlight-card:hover::after {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight-card::before,
+  .spotlight-card::after {
+    display: none;
+  }
+}
+

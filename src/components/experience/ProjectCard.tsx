@@ -4,13 +4,15 @@ import { useLanguage } from '../../context/LanguageContext';
 import { ExternalLink } from '../common/ExternalLink';
 import { RichHtml } from '../common/RichHtml';
 import { Calendar, Code2 } from 'lucide-react';
+import { handleSpotlightMove } from '../../utils/spotlight';
 
 export const ProjectCard: React.FC<{ project: ParsedProject; index: number }> = ({ project, index }) => {
   const { t } = useLanguage();
 
   return (
     <article
-      className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800/90 shadow-sm hover:shadow-lg transition-all duration-300 hover:border-brand-500/40 group"
+      onPointerMove={handleSpotlightMove}
+      className="spotlight-card p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800/90 shadow-sm hover:shadow-lg transition-all duration-300 hover:border-brand-500/40 group"
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <div>

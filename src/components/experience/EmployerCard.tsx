@@ -3,6 +3,7 @@ import { TransitionLink } from '../common/TransitionLink';
 import { useLanguage } from '../../context/LanguageContext';
 import { EmployerDetails } from '../../types/resume';
 import { Briefcase, Calendar, MapPin, ArrowRight, Layers } from 'lucide-react';
+import { handleSpotlightMove } from '../../utils/spotlight';
 
 interface EmployerCardProps {
   employer: EmployerDetails;
@@ -12,7 +13,10 @@ export const EmployerCard: React.FC<EmployerCardProps> = ({ employer }) => {
   const { t, lang } = useLanguage();
 
   return (
-    <div className="relative p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800/90 shadow-sm hover:shadow-xl transition-all duration-300 group overflow-hidden">
+    <div
+      onPointerMove={handleSpotlightMove}
+      className="spotlight-card relative p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800/90 shadow-sm hover:shadow-xl transition-all duration-300 group overflow-hidden"
+    >
       {/* Subtle top border accent */}
       <div
         className="absolute top-0 left-0 right-0 h-1.5 transition-all duration-300"

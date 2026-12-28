@@ -1,6 +1,7 @@
 import React from 'react';
 import { ResumeSkillItem } from '../../types/resume';
 import { Server, Layout as LayoutIcon, Cloud, Database, Cpu, Layers } from 'lucide-react';
+import { handleSpotlightMove } from '../../utils/spotlight';
 
 interface SkillCategoryCardProps {
   category: ResumeSkillItem;
@@ -18,7 +19,10 @@ const getCategoryIcon = (name: string) => {
 
 export const SkillCategoryCard: React.FC<SkillCategoryCardProps> = ({ category }) => {
   return (
-    <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1 group">
+    <div
+      onPointerMove={handleSpotlightMove}
+      className="spotlight-card p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1 group"
+    >
       <div className="flex items-center gap-3 mb-4">
         <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 group-hover:bg-teal-500/10 group-hover:scale-105 transition-all">
           {getCategoryIcon(category.name)}

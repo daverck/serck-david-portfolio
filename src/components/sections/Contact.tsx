@@ -8,6 +8,7 @@ import { SlantedSectionBackground } from '../common/SlantedSectionBackground';
 import { ScrollReveal } from '../common/ScrollReveal';
 import { SEO_SITE_URL } from '../../seo';
 import { downloadVCard } from '../../utils/vcard';
+import { handleSpotlightMove } from '../../utils/spotlight';
 
 export const Contact: React.FC = () => {
   const { resume, t, lang } = useLanguage();
@@ -54,8 +55,9 @@ export const Contact: React.FC = () => {
           <a
             href={`mailto:${resume.basics.email}`}
             onClick={copyEmail}
+            onPointerMove={handleSpotlightMove}
             title={`${resume.basics.email} (cliquer pour ouvrir et copier)`}
-            className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:border-brand-500/50 hover:shadow-md transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+            className="spotlight-card p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:border-brand-500/50 hover:shadow-md transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
             <div className="w-10 h-10 rounded-xl bg-teal-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
               <Mail className="w-5 h-5" aria-hidden="true" />
@@ -72,8 +74,9 @@ export const Contact: React.FC = () => {
           <a
             href={`tel:${resume.basics.phone}`}
             onClick={copyPhone}
+            onPointerMove={handleSpotlightMove}
             title={`${resume.basics.phone} (cliquer pour appeler et copier)`}
-            className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:border-brand-500/50 hover:shadow-md transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+            className="spotlight-card p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:border-brand-500/50 hover:shadow-md transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
             <div className="w-10 h-10 rounded-xl bg-teal-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
               <Phone className="w-5 h-5" aria-hidden="true" />
@@ -87,7 +90,10 @@ export const Contact: React.FC = () => {
           </a>
 
           {/* Localisation */}
-          <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm sm:col-span-2 md:col-span-1">
+          <div
+            onPointerMove={handleSpotlightMove}
+            className="spotlight-card p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm sm:col-span-2 md:col-span-1"
+          >
             <div className="w-10 h-10 rounded-xl bg-teal-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center mb-3">
               <MapPin className="w-5 h-5" aria-hidden="true" />
             </div>
