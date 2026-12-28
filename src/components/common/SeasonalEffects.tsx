@@ -19,20 +19,35 @@ interface DriftParticle {
 interface FireworkRocket {
   x: number;
   y: number;
+  prevX: number;
+  prevY: number;
   vx: number;
   vy: number;
   targetY: number;
   color: string;
+  secondaryColor: string;
 }
 
 interface FireworkSpark {
   x: number;
   y: number;
+  prevX: number;
+  prevY: number;
   vx: number;
   vy: number;
   alpha: number;
   decay: number;
   size: number;
+  color: string;
+  twinklePhase: number;
+}
+
+interface FireworkFlash {
+  x: number;
+  y: number;
+  radius: number;
+  maxRadius: number;
+  alpha: number;
   color: string;
 }
 
@@ -222,35 +237,79 @@ export const SeasonalEffects: React.FC = () => {
     let bats = effect === 'halloween' ? createBats(width, height) : [];
     const rockets: FireworkRocket[] = [];
     const sparks: FireworkSpark[] = [];
-    let nextRocketCooldown = 0.6;
+    const flashes: FireworkFlash[] = [];
+    let nextRocketCooldown = 0.25;
 
     const spawnRocket = () => {
       const colors = isDark ? PALETTES.dark.fireworks : PALETTES.light.fireworks;
-      const color = colors[Math.floor(Math.random() * colors.length)];
+      const primaryIdx = Math.floor(Math.random() * colors.length);
+      const secondaryIdx = (primaryIdx + 1 + Math.floor(Math.random() * (colors.length - 1))) % colors.length;
+      const startX = width * (0.12 + Math.random() * 0.76);
+      const startY = height + 12;
       rockets.push({
-        x: width * (0.14 + Math.random() * 0.72),
-        y: height + 10,
-        vx: (Math.random() - 0.5) * 45,
-        vy: -(height * (0.48 + Math.random() * 0.24)),
-        targetY: height * (0.14 + Math.random() * 0.34),
-        color,
+        x: startX,
+        y: startY,
+        prevX: startX,
+        prevY: startY,
+        vx: (Math.random() - 0.5) * 65,
+        vy: -(height * (0.62 + Math.random() * 0.28)),
+        targetY: height * (0.1 + Math.random() * 0.34),
+        color: colors[primaryIdx],
+        secondaryColor: colors[secondaryIdx],
       });
     };
 
     const explodeRocket = (rocket: FireworkRocket) => {
-      const sparkCount = width < 768 ? 22 : 34;
-      for (let i = 0; i < sparkCount; i++) {
-        const angle = (Math.PI * 2 * i) / sparkCount + (Math.random() - 0.5) * 0.2;
-        const speed = 45 + Math.random() * 115;
+      const isCompact = width < 768;
+      const outerCount = isCompact ? 38 : 64;
+      const innerCount = isCompact ? 16 : 26;
+      const scale = isCompact ? 0.8 : 1.15;
+
+      // Soft radial bloom flash at detonation point
+      flashes.push({
+        x: rocket.x,
+        y: rocket.y,
+        radius: 10,
+        maxRadius: (isCompact ? 68 : 115) + Math.random() * 35,
+        alpha: isDark ? 0.42 : 0.28,
+        color: rocket.color,
+      });
+
+      // Outer chrysanthemum burst ring
+      for (let i = 0; i < outerCount; i++) {
+        const angle = (Math.PI * 2 * i) / outerCount + (Math.random() - 0.5) * 0.14;
+        const speed = (105 + Math.random() * 145) * scale;
         sparks.push({
           x: rocket.x,
           y: rocket.y,
+          prevX: rocket.x,
+          prevY: rocket.y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
-          alpha: isDark ? 0.85 : 0.72,
-          decay: 0.55 + Math.random() * 0.45,
-          size: 1.5 + Math.random() * 1.8,
+          alpha: isDark ? 0.95 : 0.84,
+          decay: 0.42 + Math.random() * 0.36,
+          size: 2.0 + Math.random() * 2.1,
           color: rocket.color,
+          twinklePhase: Math.random() * Math.PI * 2,
+        });
+      }
+
+      // Contrasting inner core burst
+      for (let i = 0; i < innerCount; i++) {
+        const angle = (Math.PI * 2 * i) / innerCount + (Math.random() - 0.5) * 0.22;
+        const speed = (45 + Math.random() * 75) * scale;
+        sparks.push({
+          x: rocket.x,
+          y: rocket.y,
+          prevX: rocket.x,
+          prevY: rocket.y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: isDark ? 0.95 : 0.85,
+          decay: 0.55 + Math.random() * 0.4,
+          size: 1.6 + Math.random() * 1.6,
+          color: rocket.secondaryColor,
+          twinklePhase: Math.random() * Math.PI * 2,
         });
       }
     };
@@ -265,22 +324,62 @@ export const SeasonalEffects: React.FC = () => {
 
       if (effect === 'fireworks') {
         nextRocketCooldown -= dt;
-        if (nextRocketCooldown <= 0 && rockets.length < 3) {
+        if (nextRocketCooldown <= 0 && rockets.length < 5) {
           spawnRocket();
-          nextRocketCooldown = 1.6 + Math.random() * 2.2;
+          // Occasional double salvo for a more festive sky
+          if (Math.random() < 0.35 && rockets.length < 5) {
+            spawnRocket();
+          }
+          nextRocketCooldown = 0.75 + Math.random() * 1.1;
+        }
+
+        // Render expanding detonation flashes
+        for (let i = flashes.length - 1; i >= 0; i--) {
+          const f = flashes[i];
+          f.radius += (f.maxRadius - f.radius) * Math.min(1, dt * 8);
+          f.alpha -= dt * 1.6;
+          if (f.alpha <= 0.01) {
+            flashes.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.radius);
+          grad.addColorStop(0, f.color);
+          grad.addColorStop(1, 'transparent');
+          ctx.globalAlpha = Math.max(0, f.alpha);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
         }
 
         for (let i = rockets.length - 1; i >= 0; i--) {
           const r = rockets[i];
+          r.prevX = r.x;
+          r.prevY = r.y;
           r.x += r.vx * dt;
           r.y += r.vy * dt;
-          r.vy += 120 * dt;
+          r.vy += 150 * dt;
 
+          // Comet tail + bright rocket head
           ctx.save();
-          ctx.globalAlpha = isDark ? 0.75 : 0.6;
-          ctx.fillStyle = r.color;
+          ctx.strokeStyle = r.color;
+          ctx.lineWidth = 2.6;
+          ctx.lineCap = 'round';
+          ctx.globalAlpha = isDark ? 0.8 : 0.65;
+          if (isDark) {
+            ctx.shadowColor = r.color;
+            ctx.shadowBlur = 10;
+          }
           ctx.beginPath();
-          ctx.arc(r.x, r.y, 2.2, 0, Math.PI * 2);
+          ctx.moveTo(r.prevX - r.vx * 0.035, r.prevY - r.vy * 0.035);
+          ctx.lineTo(r.x, r.y);
+          ctx.stroke();
+
+          ctx.fillStyle = isDark ? '#ffffff' : r.color;
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, 2.8, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
 
@@ -292,22 +391,43 @@ export const SeasonalEffects: React.FC = () => {
 
         for (let i = sparks.length - 1; i >= 0; i--) {
           const s = sparks[i];
-          s.vx *= Math.pow(0.96, dt * 60);
-          s.vy = s.vy * Math.pow(0.96, dt * 60) + 65 * dt;
+          s.prevX = s.x;
+          s.prevY = s.y;
+          s.vx *= Math.pow(0.955, dt * 60);
+          s.vy = s.vy * Math.pow(0.955, dt * 60) + 85 * dt;
           s.x += s.vx * dt;
           s.y += s.vy * dt;
           s.alpha -= s.decay * dt;
+          s.twinklePhase += dt * 18;
 
           if (s.alpha <= 0.02) {
             sparks.splice(i, 1);
             continue;
           }
 
+          // Subtle glitter twinkle as sparks fade out
+          const twinkle = s.alpha < 0.4 ? 0.6 + 0.4 * Math.sin(s.twinklePhase) : 1;
+          const renderAlpha = Math.max(0, s.alpha * twinkle);
+
           ctx.save();
-          ctx.globalAlpha = Math.max(0, s.alpha);
+          ctx.globalAlpha = renderAlpha;
+          ctx.strokeStyle = s.color;
           ctx.fillStyle = s.color;
+          ctx.lineWidth = s.size * 0.85;
+          ctx.lineCap = 'round';
+          if (isDark) {
+            ctx.shadowColor = s.color;
+            ctx.shadowBlur = 8;
+          }
+          // Luminous trailing streak
           ctx.beginPath();
-          ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+          ctx.moveTo(s.prevX - s.vx * 0.022, s.prevY - s.vy * 0.022);
+          ctx.lineTo(s.x, s.y);
+          ctx.stroke();
+
+          // Bright spark tip
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.size * 0.65, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         }
