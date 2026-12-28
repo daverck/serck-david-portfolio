@@ -1,12 +1,16 @@
 import React from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { Sparkles } from 'lucide-react';
+import { handleSpotlightMove } from '../../utils/spotlight';
 
 export const InterestsCard: React.FC = () => {
   const { resume, t } = useLanguage();
 
   return (
-    <div className="p-6 rounded-2xl bg-gradient-to-br from-teal-500/5 to-indigo-500/5 dark:from-teal-950/20 dark:to-indigo-950/20 border border-teal-200/40 dark:border-teal-800/40">
+    <div
+      onPointerMove={handleSpotlightMove}
+      className="spotlight-card p-6 rounded-2xl bg-gradient-to-br from-teal-500/5 to-indigo-500/5 dark:from-teal-950/20 dark:to-indigo-950/20 border border-teal-200/40 dark:border-teal-800/40"
+    >
       <div className="flex items-center gap-2 text-brand-700 dark:text-brand-300 font-bold text-sm mb-2">
         <Sparkles className="w-4 h-4" />
         <span>{t('edu.profile')}</span>

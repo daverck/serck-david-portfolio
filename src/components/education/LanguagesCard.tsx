@@ -1,6 +1,7 @@
 import React from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { Languages as LanguagesIcon } from 'lucide-react';
+import { handleSpotlightMove } from '../../utils/spotlight';
 
 export const LanguagesCard: React.FC = () => {
   const { resume, t } = useLanguage();
@@ -15,7 +16,10 @@ export const LanguagesCard: React.FC = () => {
   };
 
   return (
-    <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
+    <div
+      onPointerMove={handleSpotlightMove}
+      className="spotlight-card p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm"
+    >
       <div className="flex items-center gap-2.5 mb-5">
         <div className="p-2 rounded-xl bg-teal-500/10 text-brand-600 dark:text-brand-400">
           <LanguagesIcon className="w-5 h-5" />
