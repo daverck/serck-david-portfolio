@@ -35,7 +35,7 @@ export const Contact: React.FC = () => {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center relative z-10">
         
         <ScrollReveal direction="down">
-          <span className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400 bg-brand-500/10 dark:bg-brand-500/20 px-3 py-1 rounded-full">
+          <span className="section-badge">
             {t('contact.badge')}
           </span>
 
@@ -110,12 +110,12 @@ export const Contact: React.FC = () => {
 
         </ScrollReveal>
 
-        {/* Quick Direct action button */}
-        <ScrollReveal direction="fade" delay={200} className="mt-8 flex flex-wrap justify-center items-center gap-4">
+        {/* Quick Direct action buttons */}
+        <ScrollReveal direction="fade" delay={200} className="mt-8 flex flex-wrap justify-center items-center gap-3">
           <a
             href={`mailto:${resume.basics.email}?subject=${encodeURIComponent(t('contact.mailSubject'))}`}
             onClick={copyEmail}
-            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 font-bold text-sm shadow-md hover:bg-brand-600 dark:hover:bg-brand-400 transition-all hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+            className="btn-primary px-6"
           >
             <Send className="w-4 h-4" aria-hidden="true" />
             <span>{t('contact.sendDirect')}</span>
@@ -124,9 +124,9 @@ export const Contact: React.FC = () => {
           <button
             type="button"
             onClick={handleSaveVCard}
-            className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-semibold text-sm border border-slate-200 dark:border-slate-800 hover:border-brand-500/50 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 cursor-pointer"
+            className="btn-secondary"
           >
-            <UserPlus className="w-4 h-4 text-brand-600 dark:text-brand-400" aria-hidden="true" />
+            <UserPlus className="w-4 h-4 text-brand-700 dark:text-brand-400" aria-hidden="true" />
             <span>{t('contact.saveVcard')}</span>
           </button>
 
@@ -134,9 +134,9 @@ export const Contact: React.FC = () => {
             <ExternalLink
               href={linkedin.website.url}
               showIcon={false}
-              className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-semibold text-sm border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all shadow-sm"
+              className="btn-secondary"
             >
-              <LinkedinIcon className="w-4 h-4 text-blue-600" />
+              <LinkedinIcon className="w-4 h-4 text-blue-600 dark:text-blue-400" />
               <span>{t('contact.linkedin')}</span>
             </ExternalLink>
           )}
@@ -145,7 +145,7 @@ export const Contact: React.FC = () => {
             <ExternalLink
               href={github.website.url}
               showIcon={false}
-              className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-semibold text-sm border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all shadow-sm"
+              className="btn-secondary"
             >
               <GithubIcon className="w-4 h-4" />
               <span>{t('contact.github')}</span>

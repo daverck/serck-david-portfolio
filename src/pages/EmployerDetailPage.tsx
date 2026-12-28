@@ -59,7 +59,7 @@ export const EmployerDetailPage: React.FC = () => {
         </p>
         <Link
           to={`/${lang}/`}
-          className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold text-sm hover:bg-brand-600 transition-colors"
+          className="btn-dark mt-6"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{t('detail.backHome')}</span>

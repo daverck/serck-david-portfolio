@@ -21,10 +21,10 @@ export const Education: React.FC = () => {
           <div className="lg:col-span-2 space-y-6">
             <ScrollReveal direction="left">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400 bg-brand-500/10 dark:bg-brand-500/20 px-3 py-1 rounded-full">
+                <span className="section-badge">
                   {t('edu.badge')}
                 </span>
-                <h2 className="mt-3 text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                <h2 className="mt-3 text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                   {t('edu.title')}
                 </h2>
               </div>

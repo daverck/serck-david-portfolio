@@ -54,18 +54,12 @@ export const Hero: React.FC = () => {
 
             {/* Primary Action Buttons */}
             <div className="mt-8 flex flex-wrap items-center justify-center md:justify-start gap-3">
-              <a
-                href="#experience-overview"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-brand-700 text-white font-semibold text-sm shadow-md hover:bg-brand-800 transition-all hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
-              >
+              <a href="#experience-overview" className="btn-primary px-6">
                 <span>{t('hero.explore')}</span>
                 <ArrowDown className="w-4 h-4" aria-hidden="true" />
               </a>
 
-              <a
-                href="#contact"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/90 dark:bg-slate-900/85 backdrop-blur-sm text-slate-800 dark:text-slate-200 font-semibold text-sm border border-slate-200 dark:border-slate-800 hover:bg-white dark:hover:bg-slate-800 hover:border-brand-500/50 hover:text-brand-700 dark:hover:text-brand-400 hover:-translate-y-0.5 hover:shadow-md transition-all shadow-xs active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
-              >
+              <a href="#contact" className="btn-secondary">
                 <Mail className="w-4 h-4 text-brand-700 dark:text-brand-400" aria-hidden="true" />
                 <span>{t('hero.contactMe')}</span>
               </a>
@@ -75,7 +69,7 @@ export const Hero: React.FC = () => {
                 download={cvFileName}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/90 dark:bg-slate-900/85 backdrop-blur-sm text-slate-800 dark:text-slate-200 font-semibold text-sm border border-slate-200 dark:border-slate-800 hover:bg-white dark:hover:bg-slate-800 hover:border-brand-500/50 hover:text-brand-700 dark:hover:text-brand-400 hover:-translate-y-0.5 hover:shadow-md transition-all shadow-xs active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                className="btn-secondary"
               >
                 <FileDown className="w-4 h-4 text-brand-700 dark:text-brand-400" aria-hidden="true" />
                 <span>{t('hero.downloadCv')}</span>

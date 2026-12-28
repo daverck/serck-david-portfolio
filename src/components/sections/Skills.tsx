@@ -18,7 +18,7 @@ export const Skills: React.FC = () => {
         
         {/* Section Header */}
         <ScrollReveal direction="down" className="text-center max-w-2xl mx-auto mb-12">
-          <span className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400 bg-brand-500/10 dark:bg-brand-500/20 px-3 py-1 rounded-full">
+          <span className="section-badge">
             {t('skills.badge')}
           </span>
           <h2 className="mt-3 text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
