@@ -24,7 +24,7 @@ export const ExternalLink: React.FC<ExternalLinkProps> = ({
       aria-label={ariaLabel}
       className={`inline-flex items-center gap-1 hover:text-brand-600 dark:hover:text-brand-400 transition-colors ${className}`}
     >
-      <span>{children}</span>
+      {children}
       {showIcon && <ExternalLinkIcon className="w-3.5 h-3.5 inline-block opacity-70 shrink-0" aria-hidden="true" />}
     </a>
   );
