@@ -5,13 +5,27 @@ export type RevealDirection = 'down' | 'left' | 'right' | 'fade';
 export interface ScrollRevealProps {
   children: React.ReactNode;
   className?: string;
-  delay?: number; // Delay in milliseconds
+  delay?: number; // Delay in milliseconds (used by legacy IntersectionObserver fallback)
   direction?: RevealDirection;
   distance?: number; // Distance in pixels (default: 28px)
-  duration?: number; // Duration in milliseconds (default: 650ms)
+  duration?: number; // Duration in milliseconds (used by legacy IntersectionObserver fallback)
   threshold?: number; // Intersection threshold (default: 0.12)
   rootMargin?: string; // Intersection root margin
-  once?: boolean; // Trigger once and remain visible
+  once?: boolean; // Trigger once and remain visible (legacy fallback)
+}
+
+function getHiddenTransform(direction: RevealDirection, distance: number): string {
+  switch (direction) {
+    case 'down':
+      return `translateY(-${distance}px)`;
+    case 'left':
+      return `translateX(-${distance}px)`;
+    case 'right':
+      return `translateX(${distance}px)`;
+    case 'fade':
+    default:
+      return 'none';
+  }
 }
 
 export const ScrollReveal: React.FC<ScrollRevealProps> = ({
@@ -25,30 +39,37 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
   rootMargin = '0px 0px -40px 0px',
   once = true,
 }) => {
-  const [isVisible, setIsVisible] = useState(false);
+  // Default to null (native CSS path / SSR visible); only populated on legacy browsers without CSS view() support
+  const [fallbackVisible, setFallbackVisible] = useState<boolean | null>(null);
   const elementRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Respect user's preference for reduced motion
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) {
-      setIsVisible(true);
-      return;
-    }
+    if (prefersReducedMotion) return;
+
+    const supportsScrollDriven =
+      typeof CSS !== 'undefined' &&
+      typeof CSS.supports === 'function' &&
+      CSS.supports('(animation-timeline: view()) and (animation-range: entry)');
+
+    // Modern browsers run the reveal purely on the CSS compositor via .scroll-reveal-native
+    if (supportsScrollDriven) return;
 
     const element = elementRef.current;
     if (!element) return;
+
+    setFallbackVisible(false);
 
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            setIsVisible(true);
+            setFallbackVisible(true);
             if (once) {
               observer.unobserve(entry.target);
             }
           } else if (!once) {
-            setIsVisible(false);
+            setFallbackVisible(false);
           }
         });
       },
@@ -65,36 +86,26 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
     };
   }, [threshold, rootMargin, once]);
 
-  // Compute transform offset based on chosen direction (excluding 'up')
-  const getHiddenTransform = (): string => {
-    switch (direction) {
-      case 'down':
-        return `translateY(-${distance}px)`;
-      case 'left':
-        return `translateX(-${distance}px)`;
-      case 'right':
-        return `translateX(${distance}px)`;
-      case 'fade':
-      default:
-        return 'none';
-    }
+  const hiddenTransform = getHiddenTransform(direction, distance);
+
+  const inlineStyle: React.CSSProperties & { '--sr-from-transform'?: string } = {
+    '--sr-from-transform': hiddenTransform,
   };
 
-  const hiddenTransform = getHiddenTransform();
+  if (fallbackVisible !== null) {
+    inlineStyle.opacity = fallbackVisible ? 1 : 0;
+    inlineStyle.transform = fallbackVisible ? 'none' : hiddenTransform;
+    inlineStyle.transitionProperty = 'opacity, transform';
+    inlineStyle.transitionDuration = `${duration}ms`;
+    inlineStyle.transitionDelay = `${delay}ms`;
+    inlineStyle.transitionTimingFunction = 'cubic-bezier(0.16, 1, 0.3, 1)';
+  }
 
   return (
     <div
       ref={elementRef}
-      className={className}
-      style={{
-        opacity: isVisible ? 1 : 0,
-        transform: isVisible ? 'none' : hiddenTransform,
-        transitionProperty: 'opacity, transform',
-        transitionDuration: `${duration}ms`,
-        transitionDelay: `${delay}ms`,
-        transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
-        willChange: isVisible ? 'auto' : 'opacity, transform',
-      }}
+      className={`scroll-reveal-native ${className}`.trim()}
+      style={inlineStyle}
     >
       {children}
     </div>
