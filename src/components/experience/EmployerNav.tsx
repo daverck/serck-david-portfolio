@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router';
+import { TransitionLink } from '../common/TransitionLink';
 import { EmployerSlug } from '../../types/resume';
 import { useLanguage } from '../../context/LanguageContext';
 import { getNextEmployer, getPrevEmployer } from '../../data/employers';
@@ -15,7 +15,7 @@ export const EmployerNav: React.FC<{ currentSlug: EmployerSlug }> = ({ currentSl
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         
         {/* Previous Employer */}
-        <Link
+        <TransitionLink
           to={`/${lang}/experience/${prev.slug}/`}
           className="group flex flex-col p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 hover:border-brand-500/50 hover:shadow-md transition-all text-left"
         >
@@ -29,10 +29,10 @@ export const EmployerNav: React.FC<{ currentSlug: EmployerSlug }> = ({ currentSl
           <span className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             {prev.period} • {prev.projects.length} {t('detail.projectsSuffix')}
           </span>
-        </Link>
+        </TransitionLink>
 
         {/* Next Employer */}
-        <Link
+        <TransitionLink
           to={`/${lang}/experience/${next.slug}/`}
           className="group flex flex-col items-end p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 hover:border-brand-500/50 hover:shadow-md transition-all text-right"
         >
@@ -46,18 +46,18 @@ export const EmployerNav: React.FC<{ currentSlug: EmployerSlug }> = ({ currentSl
           <span className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             {next.period} • {next.projects.length} {t('detail.projectsSuffix')}
           </span>
-        </Link>
+        </TransitionLink>
 
       </div>
 
       <div className="mt-6 text-center">
-        <Link
+        <TransitionLink
           to={`/${lang}/#experience-overview`}
           className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors"
         >
           <LayoutGrid className="w-4 h-4" />
           <span>{t('detail.backToOverview')}</span>
-        </Link>
+        </TransitionLink>
       </div>
     </nav>
   );

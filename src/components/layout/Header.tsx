@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useLocation } from 'react-router';
+import { useLocation } from 'react-router';
+import { TransitionLink } from '../common/TransitionLink';
 import { ThemeToggle } from '../common/ThemeToggle';
 import { SeasonalToggle } from '../common/SeasonalToggle';
 import { LanguageToggle } from '../common/LanguageToggle';
@@ -87,6 +88,7 @@ export const Header: React.FC = () => {
 
   return (
     <header
+      style={{ viewTransitionName: 'site-header' }}
       className={`sticky top-0 z-50 transition-all duration-300 ${
         scrolled
           ? 'bg-white/85 dark:bg-slate-950/85 backdrop-blur-md shadow-sm border-b border-slate-200/70 dark:border-slate-800/70 py-3'
@@ -95,7 +97,7 @@ export const Header: React.FC = () => {
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between">
         {/* Brand / Logo */}
-        <Link
+        <TransitionLink
           to={`/${lang}/`}
           className="group flex items-center gap-3 text-left focus:outline-none"
         >
@@ -110,18 +112,18 @@ export const Header: React.FC = () => {
               {resume.basics.headline}
             </span>
           </div>
-        </Link>
+        </TransitionLink>
 
         {/* Desktop Nav */}
         <nav className="hidden md:flex items-center gap-1 lg:gap-2">
-          <Link
+          <TransitionLink
             to={`/${lang}/`}
             onClick={handleHomeClick}
             aria-current={isHome && activeSection === 'home' ? 'location' : undefined}
             className={getDesktopLinkClass(isHome && activeSection === 'home')}
           >
             {t('nav.home')}
-          </Link>
+          </TransitionLink>
 
           {/* Experience Dropdown */}
           <div ref={dropdownRef} className="relative">
@@ -144,7 +146,7 @@ export const Header: React.FC = () => {
                   {t('nav.experienceDropdown')}
                 </div>
                 {employers.map(emp => (
-                  <Link
+                  <TransitionLink
                     key={emp.slug}
                     to={`/${lang}/experience/${emp.slug}/`}
                     onClick={() => setExperienceDropdownOpen(false)}
@@ -158,7 +160,7 @@ export const Header: React.FC = () => {
                       <span>{emp.name}</span>
                       <span className="text-xs text-slate-400">{emp.period.split('-')[0].trim()}</span>
                     </div>
-                  </Link>
+                  </TransitionLink>
                 ))}
               </div>
             )}
@@ -226,7 +228,7 @@ export const Header: React.FC = () => {
       {/* Mobile Menu Dropdown */}
       {mobileMenuOpen && (
         <div className="md:hidden border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl px-4 pt-3 pb-6 space-y-3 animate-fade-in shadow-xl">
-          <Link
+          <TransitionLink
             to={`/${lang}/`}
             onClick={handleHomeClick}
             aria-current={isHome && activeSection === 'home' ? 'location' : undefined}
@@ -237,7 +239,7 @@ export const Header: React.FC = () => {
             }`}
           >
             {t('nav.home')}
-          </Link>
+          </TransitionLink>
 
           <div className="pt-2 border-t border-slate-200/60 dark:border-slate-800/60">
             <span className="block px-3 py-1 text-xs font-semibold uppercase tracking-wider text-slate-400">
@@ -245,7 +247,7 @@ export const Header: React.FC = () => {
             </span>
             <div className="mt-1 space-y-1 pl-2">
               {employers.map(emp => (
-                <Link
+                <TransitionLink
                   key={emp.slug}
                   to={`/${lang}/experience/${emp.slug}/`}
                   className={`block px-3 py-2 rounded-lg text-sm ${
@@ -255,7 +257,7 @@ export const Header: React.FC = () => {
                   }`}
                 >
                   {emp.name} ({emp.period})
-                </Link>
+                </TransitionLink>
               ))}
             </div>
           </div>

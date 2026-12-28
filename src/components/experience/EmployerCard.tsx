@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router';
+import { TransitionLink } from '../common/TransitionLink';
 import { useLanguage } from '../../context/LanguageContext';
 import { EmployerDetails } from '../../types/resume';
 import { Briefcase, Calendar, MapPin, ArrowRight, Layers } from 'lucide-react';
@@ -23,7 +23,10 @@ export const EmployerCard: React.FC<EmployerCardProps> = ({ employer }) => {
         {/* Left block: Info & overview */}
         <div className="flex-1 space-y-4">
           <div className="flex flex-wrap items-center gap-3">
-            <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${employer.badgeBg}`}>
+            <span
+              style={{ viewTransitionName: `employer-badge-${employer.slug}` }}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${employer.badgeBg}`}
+            >
               <Briefcase className="w-3.5 h-3.5" />
               {employer.badgeText}
             </span>
@@ -38,7 +41,10 @@ export const EmployerCard: React.FC<EmployerCardProps> = ({ employer }) => {
           </div>
 
           <div>
-            <h3 className="text-2xl font-bold text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+            <h3
+              style={{ viewTransitionName: `employer-title-${employer.slug}` }}
+              className="w-fit text-2xl font-bold text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors"
+            >
               {employer.position} — <span className="font-extrabold">{employer.name}</span>
             </h3>
             <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
@@ -79,13 +85,13 @@ export const EmployerCard: React.FC<EmployerCardProps> = ({ employer }) => {
             </p>
           </div>
 
-          <Link
+          <TransitionLink
             to={`/${lang}/experience/${employer.slug}/`}
             className="inline-flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold text-xs uppercase tracking-wider hover:bg-brand-600 dark:hover:bg-brand-400 dark:hover:text-slate-950 transition-colors shadow-sm group-hover:scale-[1.02]"
           >
             <span>{t('exp.viewPage')} {employer.name}</span>
             <ArrowRight className="w-4 h-4" />
-          </Link>
+          </TransitionLink>
         </div>
       </div>
     </div>

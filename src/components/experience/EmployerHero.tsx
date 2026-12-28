@@ -14,7 +14,10 @@ export const EmployerHero: React.FC<{ employer: EmployerDetails }> = ({ employer
         
         {/* Top Badges */}
         <div className="flex flex-wrap items-center gap-3 mb-4">
-          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${employer.badgeBg}`}>
+          <span
+            style={{ viewTransitionName: `employer-badge-${employer.slug}` }}
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${employer.badgeBg}`}
+          >
             <Briefcase className="w-3.5 h-3.5" />
             <span>{employer.badgeText}</span>
           </span>
@@ -37,7 +40,10 @@ export const EmployerHero: React.FC<{ employer: EmployerDetails }> = ({ employer
         </div>
 
         {/* Title and Position */}
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+        <h1
+          style={{ viewTransitionName: `employer-title-${employer.slug}` }}
+          className="w-fit text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight"
+        >
           {employer.position}{' '}
           <span className="text-brand-600 dark:text-brand-400">@ {employer.name}</span>
         </h1>

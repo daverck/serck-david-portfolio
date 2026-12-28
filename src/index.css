@@ -70,3 +70,27 @@
   @apply text-brand-600 dark:text-brand-400 underline underline-offset-4 hover:text-brand-700 dark:hover:text-brand-300 transition-colors;
 }
 
+/* Native View Transitions API styling */
+::view-transition-group(*) {
+  animation-duration: 340ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-group(site-header) {
+  z-index: 50;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
